@@ -525,8 +525,9 @@ function cvToolbar(){
    '<div class="tg">'+[['hl-y','#FFE45E','Highlight: key point'],['hl-g','#A6E3A1','Highlight: I know it'],['hl-b','#9CCBFF','Highlight: review'],['hl-r','#FFB0C8','Highlight: exam trap']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="hl" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('clear','Clear','Remove highlight, colour and font')+'</div>'+
    '<div class="tg">'+tbB('h2','Heading')+tbB('h3','Subheading')+tbB('p','Text','Normal text')+tbB('ul','• List','Bullet list')+tbB('ol','1. List','Numbered list')+tbB('check','☐ Checklist','Checklist')+'</div>'+
    '<div class="tg">'+tbB('img','Image','Insert an image (JPG, PNG or PDF) where the cursor is')+tbB('map','Map + pins','Insert a map (JPG, PNG or PDF) you can pin')+'<label class="tb-chk" title="The next image or map stays in this browser and is never uploaded"><input type="checkbox" id="cvPriv"> device only</label>'+tbB('table','Table')+tbB('cols','Columns')+'</div>'+
-   '<div class="tg">'+tbB('key','Remember','Keep in mind box')+tbB('trap','Exam trap')+tbB('btw','By the way')+tbB('hide','Hide to test','Hidden answer, click to reveal')+tbB('link','Link')+'</div>'+
+   '<div class="tg">'+tbB('rem','! Reminder','Small reminder box in a highlighter colour')+tbB('hide','Hide to test','Hidden answer, click to reveal')+tbB('link','Link')+'</div>'+
    '<div class="tg">'+tbB('up','↑','Move this piece up')+tbB('down','↓','Move this piece down')+tbB('undo','↶','Undo')+tbB('redo','↷','Redo')+'</div>'+
+   '<div class="tg tg-ctx" id="cvRem" hidden><span class="tg-l">Reminder</span>'+[['y','#FFE45E','Key point'],['g','#A6E3A1','I know it'],['b','#9CCBFF','Review'],['r','#FFB0C8','Exam trap']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="remc" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="Reminder colour: '+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('remn','Narrower')+tbB('remw','Wider')+tbB('remf','Full width')+'</div>'+
    '<div class="tg tg-ctx" id="cvCtx" hidden>'+tbB('addrow','+ Row')+tbB('addcol','+ Column')+tbB('delrow','− Row')+tbB('delcol','− Column')+'</div>'+
    '<div class="tg">'+tbB('sy','Link to syllabus','Link the piece where the cursor is to syllabus points',' prim')+'</div>'+
    '<input type="file" id="cvFile" accept="image/*,application/pdf,.pdf" hidden></div>'}
@@ -563,6 +564,7 @@ function cvSyl(ids){var m={};CV.items.forEach(function(x){m[x.id]=x});return ids
 function cvDecorate(root){
   [].forEach.call(root.children,function(p){var s=(p.getAttribute('data-sy')||'').split(',').filter(Boolean);if(s.length)p.setAttribute('data-syl',cvSyl(s));else p.removeAttribute('data-syl')});
   root.querySelectorAll('span.cimg,span.cmap').forEach(cvMedia);
+  root.querySelectorAll('.cnote').forEach(function(n){var w=+n.getAttribute('data-w');n.style.width=w?w+'px':'';if(!/\brem-[ygbr]\b/.test(n.className)){var o=n.classList.contains('trap')?'r':'y';n.className='cnote rem-'+o}});
   root.querySelectorAll('a[href]').forEach(function(a){a.title='Ctrl+click to open'});
 }
 function cvSetPins(sp,pins){sp.setAttribute('data-pins',JSON.stringify(pins));cvPins(sp);cvChanged()}
@@ -613,7 +615,13 @@ function cvPlaceMedia(kind,src,priv){var d=document.getElementById('cvd'),r=cvRa
 function cvTable(){return '<div class="ctw"><table><tbody><tr><th>Heading</th><th>Heading</th><th>Heading</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table></div>'}
 function cvCell(){var r=cvRange();if(!r)return null;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;return n.closest('td,th')}
 function cvColBox(){var r=cvRange();if(!r)return null;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;return n.closest('.ccol')}
-function cvCtx(){var c=document.getElementById('cvCtx');if(!c)return;c.hidden=!(cvCell()||cvColBox())}
+function cvRemBox(){var r=cvRange();if(!r)return null;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;return n.closest('.cnote')}
+function cvRemOp(a,v){var b=cvRemBox();if(!b)return;var d=document.getElementById('cvd');
+  if(a==='remc'){b.className='cnote rem-'+v}
+  else{var w=b.offsetWidth;if(a==='remf'){b.removeAttribute('data-w');b.style.width=''}
+    else{w=Math.max(160,Math.min(d.clientWidth,w+(a==='remw'?80:-80)));if(w>=d.clientWidth){b.removeAttribute('data-w');b.style.width=''}else{b.setAttribute('data-w',w);b.style.width=w+'px'}}}
+  cvChanged()}
+function cvCtx(){var c=document.getElementById('cvCtx');if(!c)return;c.hidden=!(cvCell()||cvColBox());var rm=document.getElementById('cvRem');if(rm)rm.hidden=!cvRemBox()}
 function cvTblOp(op){var cell=cvCell(),col=cvColBox();
   if(cell){var tr=cell.parentNode,tb=tr.parentNode,ix=[].indexOf.call(tr.children,cell);
     if(op==='addrow'){var nr=document.createElement('tr');[].forEach.call(tr.children,function(){var td=document.createElement('td');td.innerHTML='<br>';nr.appendChild(td)});tr.after(nr)}
@@ -671,6 +679,7 @@ function cvBind(d){
       else if(m.classList.contains('pinmode')&&e.target.tagName==='IMG'){var r=e.target.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*1000)/10,y=Math.round((e.clientY-r.top)/r.height*1000)/10;
         var nm=prompt('Name this pin (for example Château Margaux):');m.classList.remove('pinmode');if(nm&&nm.trim()){var pins=JSON.parse(m.getAttribute('data-pins')||'[]');pins.push({x:x,y:y,t:nm.trim().slice(0,80)});cvSetPins(m,pins)}}}});
   d.addEventListener('pointerdown',cvPointerDown);
+  d.addEventListener('pointerup',function(){setTimeout(function(){var ch=false;d.querySelectorAll('.cnote').forEach(function(n){if(!n.style.width)return;var w=Math.round(n.offsetWidth);if(w>=d.clientWidth-2){if(n.hasAttribute('data-w')){n.removeAttribute('data-w');n.style.width='';ch=true}return}if(+n.getAttribute('data-w')!==w){n.setAttribute('data-w',w);ch=true}});if(ch)cvChanged()},0)});
   d.addEventListener('wheel',cvWheel,{passive:false});
   if(!window.__cvRs){window.addEventListener('resize',function(){var dd=document.getElementById('cvd');if(dd){dd.querySelectorAll(':scope>span[data-f="free"]').forEach(cvPlace);cvFit()}});window.__cvRs=1}
   tb.addEventListener('mousedown',function(e){if(e.target.closest('button'))e.preventDefault()});
@@ -685,7 +694,8 @@ function cvBind(d){
     else if(a==='img'||a==='map')cvPick(a);
     else if(a==='table')cvInsertBlock(cvTable());
     else if(a==='cols')cvInsertBlock('<div class="ccols"><div class="ccol"><h3>Title</h3><p>Write here.</p></div><div class="ccol"><h3>Title</h3><p>Write here.</p></div></div>');
-    else if(a==='key'||a==='trap'||a==='btw')cvInsertBlock('<div class="cnote '+a+'"><p>Write here.</p></div>');
+    else if(a==='rem')cvInsertBlock('<div class="cnote rem-y" data-w="360"><p>Remember this.</p></div>');
+    else if(a==='remc'||a==='remn'||a==='remw'||a==='remf')cvRemOp(a,v);
     else if(a==='hide')cvInsertBlock('<div class="chide open"><p>Write the answer here. It stays blurred until you click it.</p></div>');
     else if(a==='link'){var r=cvRange();if(!r||r.collapsed){alert('Select the words you want to turn into a link first.');return}var u=prompt('Paste the address (https://…) or a page of this site (#/t/bordeaux):','https://');if(!u)return;u=u.trim();if(!/^(https:\/\/|#\/)/.test(u)){alert('The link must start with https:// or #/');return}ex('createLink',u);cvDecorate(d)}
     else if(a==='up')cvMove(-1);else if(a==='down')cvMove(1);

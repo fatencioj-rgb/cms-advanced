@@ -544,3 +544,14 @@ details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .locked>.m-ui,.locked>.m-rs{display:none!important}
 .locked{outline:none!important}.locked img{cursor:default}
 .zoomed img{cursor:move}
+
+/* reminders: small boxes in the highlighter colours, width adjustable */
+.cvd .cnote{display:block;max-width:100%;min-width:160px;box-sizing:border-box;border:0;border-left:4px solid;border-radius:6px;padding:4px 10px 1px;margin:6px 0 10px;font-size:13.5px;line-height:1.45;resize:horizontal;overflow:hidden}
+.cvd .cnote p{margin:0 0 4px}
+.cvd .cnote::before{font:600 9.5px/1.5 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin:0;color:#1B1F24;opacity:.7}
+.cvd .cnote.rem-y{background:#FFF6BF;border-color:#FFE45E}.cvd .cnote.rem-y::before{content:'! Key point'}
+.cvd .cnote.rem-g{background:#E1F5DF;border-color:#A6E3A1}.cvd .cnote.rem-g::before{content:'! I know it'}
+.cvd .cnote.rem-b{background:#E1EFFF;border-color:#9CCBFF}.cvd .cnote.rem-b::before{content:'! Review'}
+.cvd .cnote.rem-r{background:#FFE6EE;border-color:#FFB0C8}.cvd .cnote.rem-r::before{content:'! Exam trap'}
+.cvd .cnote[data-syl]::before{content:attr(data-syl)}
+.tg-l{font:600 11px var(--sans);color:#55606B;margin-right:2px}
