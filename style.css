@@ -398,3 +398,15 @@ details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .fg-g span{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-size:12.5px;color:#55606B}
 .fg-g b{display:block;font-size:16px;color:#1B1F24;font-weight:500;margin-bottom:2px}
 .fg-s b{font-family:'Inter',sans-serif}.fg-m b{font-family:'IBM Plex Mono',monospace}.fg-r b{font-family:'Source Serif 4',Georgia,serif}.fg-h b{font-family:'Caveat',cursive;font-size:20px}
+
+.mapslot.has{padding:0;border-style:solid;background:#fff;display:block;overflow:hidden}
+.mapw{position:relative;line-height:0}
+.mapw img{width:100%;height:auto;display:block}
+.mapw.addp{cursor:crosshair;outline:2px solid #A3573A;outline-offset:-2px}
+.pin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:grab;touch-action:none;display:flex;flex-direction:column;align-items:center;line-height:1}
+.pin i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#A3573A;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pin span{position:absolute;top:-18px;white-space:nowrap;background:#fff;border:1px solid #E3E7EA;border-radius:4px;padding:1px 5px;font:500 11px/1.3 var(--sans);color:#1B1F24}
+.mp-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px;line-height:1.2}
+.mp-b{border:1px solid #E3E7EA;background:#fff;border-radius:7px;padding:4px 9px;font:500 12px var(--sans);color:#2F4858;cursor:pointer}
+.mp-b:hover,.mp-b.on{border-color:#2F4858}
+.mp-miss{margin:10px;font-size:12px;color:#7C8B94}

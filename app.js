@@ -40,7 +40,7 @@ function secInfo(txt){var lv='N',chips='',t=txt,m;
 function block(b){
   if(b.hide)return '<details class="hide"><summary>'+inl(b.hide.label)+' <em>(tap to reveal)</em></summary><div class="hide-b">'+b.hide.blocks.map(block).join('')+'</div></details>';
   if(b.kp)return '<div class="kp"><div class="kph">KEY POINTS TO REMEMBER</div><div class="one">'+inl(b.kp)+'</div></div>';
-  if(b.mapslot!=null)return '<div class="mapslot"><b>MAP</b><span>'+inl(b.mapslot)+'</span></div>';
+  if(b.mapslot!=null)return '<div class="mapslot" data-k="'+hsh(b.mapslot)+'" data-l="'+esc(b.mapslot)+'"><b>MAP</b><span>'+inl(b.mapslot)+'</span></div>';
   if(b.cols)return '<div class="cols">'+b.cols.map(function(c){return '<div class="col"><div class="col-t">'+inl(c.title)+'</div><div class="col-b">'+c.blocks.map(block).join('')+'</div></div>'}).join('')+'</div>';
   if(b.h)return b.lvl===3?'<h4>'+inl(b.h)+'</h4>':b.lvl>=4?'<h5>'+inl(b.h)+'</h5>':'<h3>'+inl(b.h)+'</h3>';
   if(b.hr)return '<hr>';
@@ -525,6 +525,7 @@ function topic(id,bi){E=null;document.body.classList.remove('editing');
     var sa=document.getElementById('showAll');if(sa)sa.onclick=function(){setLv('all')};
     document.getElementById('blkSel').onchange=function(e){location.hash='#/t/'+id+'/'+e.target.value};
     fixLocalImgs(document.getElementById('editzone'));
+    mapsInit(document.getElementById('editzone'));
     document.getElementById('edBtn').onclick=function(){startEdit(id,bi,rawBody,ov)};
     var uo=document.getElementById('useOrig');if(uo)uo.onclick=function(){if(confirm('Discard my edits and use the updated original?')){S.n[docKey]='';S.n[docKey+'base']='';S.d[docKey]=1;S.d[docKey+'base']=1;save();pushNotes();topic(id,bi)}};
     app.querySelectorAll('.tside .ss').forEach(function(a){a.onclick=function(e){e.preventDefault();var el=document.getElementById(a.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -593,6 +594,36 @@ function isImg(f){return /^image\//.test(f.type)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tick');if(!b)return;var li2=b.closest('li.task'),c=curTopic();if(!li2||!c)return;
   var st=ckState(),k=li2.dataset.k,on=!li2.classList.contains('done');st[k]=on?1:0;li2.classList.toggle('done',on);b.setAttribute('aria-checked',on);
   var key=c+':ck';S.n[key]=JSON.stringify(st);S.d[key]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)});
+
+/* ---- map slots: add a picture, then pins you can drag. Stored in S.n['<topic>:maps'] as {slot:{img,pins:[{x,y,t}]}} ---- */
+function mapsAll(c){try{return JSON.parse(S.n[c+':maps']||'{}')}catch(e){return {}}}
+function mapsPut(c,all){var k=c+':maps';S.n[k]=JSON.stringify(all);S.d[k]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)}
+function mapsInit(root){var tp=curTopic();if(!tp||!root)return;
+  root.querySelectorAll('.mapslot[data-k]').forEach(function(el){
+    var key=el.dataset.k,label=el.dataset.l||'Map',mode=false;
+    function get(){return mapsAll(tp)[key]||null}
+    function put(v){var all=mapsAll(tp);if(v)all[key]=v;else delete all[key];mapsPut(tp,all)}
+    function draw(){var st=get();
+      if(!st||!st.img){el.classList.remove('has');el.innerHTML='<b>MAP</b><span>'+esc(label)+'</span><span class="mp-act"><label class="mp-b">Add map<input type="file" accept="image/*" hidden data-p="0"></label><label class="mp-b" title="Stays in this browser. Never uploaded.">This device only<input type="file" accept="image/*" hidden data-p="1"></label></span>';bindFile();return}
+      el.classList.add('has');
+      el.innerHTML='<div class="mapw'+(mode?' addp':'')+'"><img src="'+esc(st.img)+'" alt="'+esc(label)+'" draggable="false">'+(st.pins||[]).map(function(p,i){return '<button type="button" class="pin" data-i="'+i+'" style="left:'+p.x+'%;top:'+p.y+'%" title="'+esc(p.t)+'"><i></i><span>'+esc(p.t)+'</span></button>'}).join('')+'</div>'+
+        '<div class="mp-act"><button type="button" class="mp-b'+(mode?' on':'')+'" data-m="pin">'+(mode?'Click the map to place':'Add pin')+'</button><label class="mp-b">Change<input type="file" accept="image/*" hidden data-p="0"></label><button type="button" class="mp-b" data-m="rm">Remove map</button></div>';
+      fixLocalImgs(el);var im=el.querySelector('img');if(im)im.onerror=function(){im.replaceWith(Object.assign(document.createElement('p'),{className:'mp-miss',textContent:'This map is stored on another device.'}))};
+      bindFile();bindMap()}
+    function bindFile(){el.querySelectorAll('input[type=file]').forEach(function(inp){inp.onchange=function(){var priv=inp.dataset.p==='1',f=inp.files;if(!f||!f.length)return;
+      var prev=get();addFiles(tp,[f[0]],priv).then(function(ids){if(!ids.length)return;put({img:'images/uploads/'+tp+'/'+ids[0]+'.jpg',pins:prev&&prev.pins||[]});mode=false;draw()})}})}
+    function bindMap(){var w=el.querySelector('.mapw');if(!w)return;
+      el.querySelector('[data-m=pin]').onclick=function(){mode=!mode;draw()};
+      el.querySelector('[data-m=rm]').onclick=function(){if(confirm('Remove this map and its pins?')){put(null);mode=false;draw()}};
+      w.onclick=function(e){if(!mode||e.target.closest('.pin'))return;var r=w.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*1000)/10,y=Math.round((e.clientY-r.top)/r.height*1000)/10;
+        var tx=prompt('Name this pin (for example Château Margaux):');if(!tx||!tx.trim())return;var st=get();st.pins=(st.pins||[]).concat([{x:x,y:y,t:tx.trim()}]);put(st);mode=false;draw()};
+      w.querySelectorAll('.pin').forEach(function(pb){var moved=false;
+        pb.onpointerdown=function(e){e.preventDefault();moved=false;pb.setPointerCapture(e.pointerId);var r=w.getBoundingClientRect();
+          pb.onpointermove=function(ev){moved=true;var x=Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100)),y=Math.max(0,Math.min(100,(ev.clientY-r.top)/r.height*100));pb.style.left=x+'%';pb.style.top=y+'%'};
+          pb.onpointerup=function(){pb.onpointermove=null;pb.onpointerup=null;var i=+pb.dataset.i,st=get();
+            if(moved){st.pins[i].x=Math.round(parseFloat(pb.style.left)*10)/10;st.pins[i].y=Math.round(parseFloat(pb.style.top)*10)/10;put(st)}
+            else{var nt=prompt('Pin name (leave empty to delete it):',st.pins[i].t);if(nt===null)return;if(!nt.trim())st.pins.splice(i,1);else st.pins[i].t=nt.trim();put(st);draw()}}}})}
+    draw()})}
 function curTopic(){var m=location.hash.match(/^#\/t\/([\w-]+)/);return m&&m[1]}
 
 function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();
