@@ -576,6 +576,12 @@ document.getElementById('importFile').onchange=function(e){
   r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d.n!=='object')throw 0;S=d;S.d={};Object.keys(S.n).forEach(function(k){S.d[k]=1});pushNotes();localStorage.setItem(KEY,JSON.stringify(S));msg.textContent='Backup restored.';route()}catch(x){msg.textContent='That file is not a valid backup.'}};
   r.readAsText(f);e.target.value='';
 };
+document.getElementById('revertAll').onclick=function(){
+  var ks=Object.keys(S.n).filter(function(k){return /:\d+:doc$/.test(k)&&S.n[k]});
+  if(!ks.length){document.getElementById('sheetMsg').textContent='You have no edited blocks. Everything is already the original.';return}
+  if(!confirm('Go back to the researched original in '+ks.length+' edited block'+(ks.length>1?'s':'')+'? Your highlights, checklists, maps and My own additions stay.'))return;
+  ks.forEach(function(k){S.n[k]='';S.n[k+'base']='';S.d[k]=1;S.d[k+'base']=1});save();clearTimeout(noteTimer);pushNotes();
+  document.getElementById('sheetMsg').textContent='Done. '+ks.length+' block'+(ks.length>1?'s are':' is')+' now the original.';route()};
 document.getElementById('resetBtn').onclick=function(){
   if(confirm('Delete the copy of my own additions stored on this device? Anything already synced stays on GitHub.')){S={n:{},d:{}};localStorage.removeItem(KEY);msg.textContent='Cleared on this device.';route()}
 };
