@@ -34,6 +34,9 @@ function secInfo(txt){var lv='N',chips='',t=txt,m;
     if(/Advanced/.test(lab)){chips+=chip('A');lv='N'}else lv='F'}
   return {lv:lv,chips:chips,title:t}}
 function block(b){
+  if(b.kp)return '<div class="kp"><div class="kph">KEY POINTS TO REMEMBER</div><div class="one">'+inl(b.kp)+'</div></div>';
+  if(b.mapslot!=null)return '<div class="mapslot"><b>MAP</b><span>'+inl(b.mapslot)+'</span></div>';
+  if(b.cols)return '<div class="cols">'+b.cols.map(function(c){return '<div class="col"><div class="col-t">'+inl(c.title)+'</div><div class="col-b">'+c.blocks.map(block).join('')+'</div></div>'}).join('')+'</div>';
   if(b.h)return b.lvl===3?'<h4>'+inl(b.h)+'</h4>':b.lvl>=4?'<h5>'+inl(b.h)+'</h5>':'<h3>'+inl(b.h)+'</h3>';
   if(b.hr)return '<hr>';
   if(b.p)return '<p>'+inl(b.p)+'</p>';
@@ -59,10 +62,22 @@ function parseMd(src){
   var L=src.replace(/\r/g,'').split('\n'),out=[],i=0,m;
   function sep(l){return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l)}
   function cells(l){l=l.trim();if(l[0]==='|')l=l.slice(1);if(l[l.length-1]==='|')l=l.slice(0,-1);return l.split('|').map(function(c){return c.trim()})}
-  function special(l,n){return !l.trim()||/^#{1,4}\s/.test(l)||/^\s*---+\s*$/.test(l)||/^>/.test(l)||/^\s*([-*]|\d+[.)])\s+/.test(l)||/^!\[/.test(l)||(l.indexOf('|')>-1&&n!==undefined&&sep(n))}
+  function special(l,n){return !l.trim()||/^#{1,4}\s/.test(l)||/^\s*---+\s*$/.test(l)||/^>/.test(l)||/^\s*([-*]|\d+[.)])\s+/.test(l)||/^!\[/.test(l)||/^:::/.test(l)||/^\[\[map:/.test(l)||(l.indexOf('|')>-1&&n!==undefined&&sep(n))}
   while(i<L.length){
     var l=L[i];
     if(!l.trim()){i++;continue}
+    if(/^:::\s*columns\s*$/.test(l)){
+      var depth=1,inner=[];i++;
+      while(i<L.length&&depth>0){var t=L[i];
+        if(/^:::\s*\S/.test(t))depth++;else if(/^:::\s*$/.test(t)){depth--;if(depth===0){i++;break}}
+        inner.push(t);i++}
+      var cols=[],cur=null,d2=0;
+      inner.forEach(function(t){var mc=t.match(/^:::\s*col\s+(.*)$/);
+        if(mc&&d2===0){cur={title:mc[1].trim(),lines:[]};cols.push(cur);d2=1}
+        else if(/^:::\s*$/.test(t)&&d2===1){d2=0;cur=null}
+        else if(cur)cur.lines.push(t)});
+      out.push({cols:cols.map(function(c){return {title:c.title,blocks:parseMd(c.lines.join('\n'))}})});continue}
+    if((m=l.match(/^\[\[map:\s*(.*?)\]\]\s*$/))){out.push({mapslot:m[1]});i++;continue}
     if(/^\s*---+\s*$/.test(l)){out.push({hr:1});i++;continue}
     if((m=l.match(/^(#{1,4})\s+(.*)$/))){if(m[1].length>1)out.push({h:m[2].trim(),lvl:m[1].length});i++;continue}
     if(l.indexOf('|')>-1&&i+1<L.length&&sep(L[i+1])){
@@ -72,9 +87,9 @@ function parseMd(src){
     if(/^>/.test(l)){
       var q=[];while(i<L.length&&/^>/.test(L[i])){q.push(L[i].replace(/^>\s?/,''));i++}
       var paras=[],cur=[];q.forEach(function(x){if(x.trim())cur.push(x.trim());else if(cur.length){paras.push(cur.join(' '));cur=[]}});if(cur.length)paras.push(cur.join(' '));
-      var first=paras[0]||'',k=first.match(/^(?:\*\*\s*(KEEP IN MIND|BY THE WAY|EXAM TRAP)\s*:?\s*\*\*\s*:?|(KEEP IN MIND|BY THE WAY|EXAM TRAP)\s*:)\s*/i);
+      var first=paras[0]||'',k=first.match(/^(?:\*\*\s*(KEEP IN MIND|BY THE WAY|EXAM TRAP|KEY POINTS(?: TO REMEMBER)?)\s*:?\s*\*\*\s*:?|(KEEP IN MIND|BY THE WAY|EXAM TRAP|KEY POINTS(?: TO REMEMBER)?)\s*:)\s*/i);
       if(k){var key=(k[1]||k[2]).toUpperCase(),txt=[first.slice(k[0].length)].concat(paras.slice(1)).filter(Boolean).join(' ');
-        out.push(key==='KEEP IN MIND'?{note:txt}:key==='BY THE WAY'?{btw:txt}:{trap:txt})}
+        out.push(key.indexOf('KEY POINTS')===0?{kp:txt}:key==='KEEP IN MIND'?{note:txt}:key==='BY THE WAY'?{btw:txt}:{trap:txt})}
       else out.push({quote:paras});
       continue}
     if(/^\s*([-*]|\d+[.)])\s+/.test(l)){
@@ -215,7 +230,15 @@ function rawBlocks(raw){var out=[],cur=null,skip=false;
     if(m){if(/^sources$/i.test(m[1].trim())){cur=null;skip=true}else{cur=[];out.push(cur);skip=false}return}
     if(cur&&!skip)cur.push(l)});
   return out.map(function(a){return a.join('\n').trim()})}
-function chunksOf(body){return body.replace(/\r/g,'').split(/\n[ \t]*\n/).map(function(x){return x.trim()}).filter(function(x){return x&&!/^-{3,}$/.test(x)})}
+function chunksOf(body){
+  var L=body.replace(/\r/g,'').split('\n'),out=[],cur=[],depth=0;
+  function push(){var s=cur.join('\n').trim();if(s&&!/^-{3,}$/.test(s))out.push(s);cur=[]}
+  L.forEach(function(l){var open=/^:::\s*\S/.test(l),close=/^:::\s*$/.test(l);
+    if(depth===0&&open)push();
+    if(open)depth++;
+    if(depth>0||l.trim()!=='')cur.push(l);else push();
+    if(close&&depth>0){depth--;if(depth===0)push()}});
+  push();return out}
 function chunkHTML(md){
   return parseMd(md).map(function(b){
     if(b.h&&b.lvl===3){var i=secInfo(b.h);return '<h4 class="sh">'+i.chips+inl(i.title)+'</h4>'}

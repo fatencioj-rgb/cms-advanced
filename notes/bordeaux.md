@@ -58,18 +58,77 @@ Source: [CIVB, grape varieties](https://www.bordeaux.com/en/grape-varieties/).
 
 ![How the Médoc appellations fit together. Schematic only, not a map.](images/bordeaux/medoc-structure.svg)
 
-### (A) Communal appellations: facts and style
-
-| Appellation | Size and commune(s) | Classified growths (1855) | Grapes | Style |
-|---|---|---|---|---|
-| Saint-Estèphe | 1,200 ha | 5, plus 15 Crus Bourgeois and 3 Crus Artisans | Cabernet Sauvignon 50%, Merlot 40%, Cabernet Franc 7%, Petit Verdot 3% | Powerful, elegant tannins; ageing potential |
-| Pauillac | 1,220 ha | 18 (3 first growths) | Cabernet Sauvignon dominant | Powerful, structured, elegant; blackcurrant, cedar |
-| Saint-Julien | 910 ha, commune of Saint-Julien-Beychevelle | 11 (they make 90% of production) | Cabernet Sauvignon over 60% | Balanced, silky tannins, ages for decades |
-| Listrac-Médoc | 570 ha, the highest point of the Médoc (43 m) | not stated by the CIVB | Merlot leads | Fresher and fruitier than neighbours |
-| Moulis | 600 ha, a strip of about 7 km between Margaux and Saint-Julien | not stated by the CIVB | Merlot predominant, with Cabernet Sauvignon and Petit Verdot | Silky tannins, structure, varied by soil |
-| Margaux | 1,500 ha, 62 estates, four communes: Arsac, Labarde, Margaux-Cantenac, Soussans | 21 | see the CIVB page | Elegant, delicate, smooth tannins |
-
-Sources: CIVB pages for [Saint-Estèphe](https://www.bordeaux.com/en/designations/medoc/saint-estephe/), [Pauillac](https://www.bordeaux.com/en/designations/medoc/pauillac/), [Saint-Julien](https://www.bordeaux.com/en/designations/medoc/saint-julien/), [Listrac-Médoc](https://www.bordeaux.com/en/designations/medoc/listrac-medoc/), [Moulis](https://www.bordeaux.com/en/designations/medoc/moulis/) and [Margaux](https://www.bordeaux.com/en/designations/medoc/margaux/).
+### At a glance: the six communal appellations
+::: columns
+::: col Overview
+[[map: Médoc and Haut-Médoc]]
+> KEY POINTS: The "Haut-Médoc" label is not one of the six communals. Five classified growths carry only "Haut-Médoc".
+- Médoc AOC = the north: 41 communes, 285 growers
+- Haut-Médoc AOC = the south, nearest to Bordeaux: 25 communes
+- The Haut-Médoc area contains the **6 communal AOCs**
+- (A) The 5 growths labelled only "Haut-Médoc": La Lagune (3rd), La Tour Carnet (4th), Belgrave, Camensac and Cantemerle (5th)
+- Sources: [CIVB, Médoc](https://www.bordeaux.com/en/designations/medoc/medoc/), [CIVB, Haut-Médoc](https://www.bordeaux.com/en/designations/medoc/haut-medoc/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf)
+:::
+::: col Saint-Estèphe
+[[map: Saint-Estèphe and its châteaux]]
+> KEY POINTS: 5 of the 61 growths. Cabernet Sauvignon 50%, Merlot 40%.
+- 1,200 ha · 69 estates and 1 cooperative
+- Also 15 Crus Bourgeois and 3 Crus Artisans
+- Style: powerful, elegant tannins; good even when young, ages well
+- (A) 2nd: Cos d'Estournel, Montrose · 3rd: Calon-Ségur · 4th: Lafon-Rochet · 5th: Cos Labory
+- Sources: [CIVB](https://www.bordeaux.com/en/designations/medoc/saint-estephe/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf)
+:::
+::: col Pauillac
+[[map: Pauillac and its châteaux]]
+> KEY POINTS: 3 of the 5 first growths. Cabernet Sauvignon is king.
+- 1,220 ha · 47 growers
+- 90% of its output is classified growth
+- Style: powerful and elegant (blackcurrant, cedar, incense)
+- (A) 18 classified. 1st: Lafite Rothschild, Latour, Mouton Rothschild
+- (A) 2nd: Pichon-Baron, Pichon Comtesse · 4th: Duhart-Milon
+- (A) 5th: Pontet-Canet, Batailley, Haut-Batailley, Grand-Puy-Lacoste, Grand-Puy-Ducasse, Lynch-Bages, Lynch-Moussas, d'Armailhac, Haut-Bages Libéral, Pédesclaux, Clerc Milon, Croizet-Bages
+- Sources: [CIVB](https://www.bordeaux.com/en/designations/medoc/pauillac/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf)
+:::
+::: col Saint-Julien
+[[map: Saint-Julien-Beychevelle]]
+> KEY POINTS: 11 classified growths make 90% of the production.
+- 910 ha · 19 growers · commune Saint-Julien-Beychevelle
+- Cabernet Sauvignon over 60%: the highest share in Bordeaux
+- Style: balance, silky tannins, ages for decades
+- (A) 2nd: Léoville Las Cases, Léoville-Poyferré, Léoville Barton (three châteaux), Gruaud Larose, Ducru-Beaucaillou
+- (A) 3rd: Lagrange, Langoa Barton · 4th: Saint-Pierre, Talbot, Branaire-Ducru, Beychevelle
+- Sources: [CIVB](https://www.bordeaux.com/en/designations/medoc/saint-julien/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf)
+:::
+::: col Listrac-Médoc
+[[map: Listrac-Médoc]]
+> KEY POINTS: The only Médoc AOC where Merlot leads.
+- 570 ha · 25 growers · the highest point of the Médoc (43 m)
+- Fresher and fruitier than its neighbours
+- Soils: clay-limestone to the west (Merlot), Garonne gravel to the east (Cabernet Sauvignon)
+- (A) No 1855 growths
+- Sources: [CIVB](https://www.bordeaux.com/en/designations/medoc/listrac-medoc/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf)
+:::
+::: col Moulis
+[[map: Moulis]]
+> KEY POINTS: A 7 km strip between Margaux and Saint-Julien. Merlot predominant.
+- 600 ha · 37 growers and a cooperative
+- Gravel gives powerful, precise wines; clay-limestone gives fuller, rounder ones
+- (A) No 1855 growths
+- Sources: [CIVB](https://www.bordeaux.com/en/designations/medoc/moulis/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf)
+:::
+::: col Margaux
+[[map: Margaux, 4 communes]]
+> KEY POINTS: 21 of the 61 growths. Every level, 1st to 5th.
+- 1,500 ha · 62 estates
+- Style: elegant, delicate, smooth tannins
+- (A) 4 communes: Arsac, Labarde, Margaux-Cantenac, Soussans
+- (A) Outside Margaux-Cantenac: Giscours and Dauzac (Labarde), du Tertre (Arsac)
+- (A) 1st: Margaux · 2nd: Rauzan-Ségla, Rauzan-Gassies, Durfort-Vivens, Lascombes, Brane-Cantenac
+- (A) 3rd: Kirwan, d'Issan, Giscours, Malescot St-Exupéry, Boyd-Cantenac, Cantenac Brown, Palmer, Desmirail, Ferrière, Marquis d'Alesme
+- (A) 4th: Pouget, Prieuré-Lichine, Marquis de Terme · 5th: Dauzac, du Tertre
+- Sources: [CIVB](https://www.bordeaux.com/en/designations/medoc/margaux/), [Conseil listing](https://gcc-1855.fr/ListingGCC1855-en.pdf), [UGCB](https://ugcb.net/chateaux/)
+:::
+:::
 
 > EXAM TRAP: Haut-Médoc is both an appellation of its own and the area that contains the six communal appellations. A château labelled "Haut-Médoc" (for example La Lagune or Cantemerle) is outside the six communal names, even though it is a classified growth.
 
