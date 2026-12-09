@@ -1,4 +1,5 @@
 {
  "bordeaux:canvas": "<div><span><br></span></div>",
- "austria:hub": "{\"img\":\"images/uploads/austria/mxgdrgshsn0.jpg\",\"priv\":0}"
+ "austria:hub": "{\"img\":\"images/uploads/austria/mxgdrgshsn0.jpg\",\"priv\":0}",
+ "austria:canvas": "<div class=\"subr\" data-id=\"smxgdswwf\" data-col=\"0\"><h2 class=\"subr-h\">Burgenland</h2><p class=\"subr-kl\"><br></p><div class=\"slots\"><div class=\"slot\"><h3>Where &amp; soil</h3><p><br></p></div><div class=\"slot\"><h3>Grapes &amp; style</h3><p><br></p></div><div class=\"slot\"><h3>Quality &amp; classification</h3><p><br></p></div><div class=\"slot\"><h3>Producers &amp; sites</h3><p><br></p></div><div class=\"slot\"><h3>Numbers</h3><p><br></p></div><div class=\"slot\"><h3>Watch out</h3><p><br></p></div></div></div><p><br></p>"
 }
