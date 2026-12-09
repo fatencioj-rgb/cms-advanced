@@ -103,21 +103,27 @@ function loadNotes(){
   }).then(function(){notesLoaded=true})}
 
 /* ---- views ---- */
+var GC={france:'#CFE3F7',europe:'#D4EED9',newworld:'#FFF1B8',styles:'#E4D9F7',beyond:'#FFE0C7',skills:'#D0EFE8'};
+function gcOf(id){return GC[id]||'#E3E9EC'}
+function renderNav(gid,tid){var el=document.getElementById('nav');if(!el)return;
+  var h='<div class="gtabs">'+GROUPS.map(function(g){return '<a class="gtab'+(g.id===gid?' on':'')+'" style="--gc:'+gcOf(g.id)+'" href="#/g/'+g.id+'">'+esc(g.name)+'</a>'}).join('')+'</div>';
+  if(gid){h+='<div class="rtabs" style="--gc:'+gcOf(gid)+'">'+TOPICS.filter(function(t){return t.group===gid}).map(function(t){return '<a class="rtab'+(t.id===tid?' on':'')+'" href="#/t/'+t.id+'">'+esc(t.name)+(hasNotes(t)?'<i class="nd" title="Has notes"></i>':'')+'</a>'}).join('')+'</div>'}
+  el.innerHTML=h}
 function card(t){
   var g=groupOf(t.group);
-  return '<a class="card" style="--h:'+g.hue+'" href="#/t/'+t.id+'"><span class="num">'+num(t.n)+'</span>'+
+  return '<a class="card" style="--h:'+g.hue+';--gc:'+gcOf(t.group)+'" href="#/t/'+t.id+'"><span class="num">'+num(t.n)+'</span>'+
     '<span class="c-body"><h3>'+esc(t.name)+'</h3></span>'+
     (hasNotes(t)?'<span class="tag ready">Notes</span>':'<span class="tag">Outline</span>')+'</a>';
 }
 
-function home(){document.body.classList.remove('adv-only');
+function home(){document.body.classList.remove('adv-only');renderNav(null,null);
   var ready=TOPICS.filter(hasNotes).length,h='';
   h+='<section class="intro"><p class="eyebrow">Court of Master Sommeliers Europe · 2026/27</p><h1>Advanced Sommelier</h1>'+
      '<p>My study notes, organised by syllabus section. Each topic has what the syllabus asks for at Advanced level and, once researched, my notes on it.</p>'+
      '<p class="count">'+TOPICS.length+' sections · '+ready+' with notes written</p></section>';
   GROUPS.forEach(function(g){
     var list=TOPICS.filter(function(t){return t.group===g.id});
-    h+='<section class="group" style="--h:'+g.hue+'"><div class="group-head"><h2>'+esc(g.name)+'</h2><p>'+esc(g.blurb)+'</p></div><div class="grid">'+list.map(card).join('')+'</div></section>';
+    h+='<section class="group" style="--h:'+g.hue+';--gc:'+gcOf(g.id)+'"><div class="group-head"><h2>'+esc(g.name)+'</h2><p>'+esc(g.blurb)+'</p></div><div class="grid">'+list.map(card).join('')+'</div></section>';
   });
   app.innerHTML=h;
 }
@@ -288,6 +294,7 @@ function finishEdit(y){var id=E.topic,bi=E.bi;E=null;document.body.classList.rem
 
 function topic(id,bi){E=null;document.body.classList.remove('editing');
   var t=topicById(id); if(!t){location.hash='#/';return}
+  renderNav(t.group,t.id);
   bi=bi||0;
   var g=groupOf(t.group),idx=TOPICS.indexOf(t),h='';
   var pv=TOPICS[idx-1],nx=TOPICS[idx+1];
@@ -295,7 +302,7 @@ function topic(id,bi){E=null;document.body.classList.remove('editing');
   if(nb&&(bi<0||bi>=nb))bi=0;
   document.body.classList.toggle('adv-only',!!nb&&S.lvl==='A');
   h+='<a class="back" href="#/">← All sections</a>';
-  h+='<header class="t-head" style="--h:'+g.hue+'"><span class="num big">'+num(t.n)+'</span><div><div class="crumb">'+esc(g.name)+'</div><h1>'+esc(t.name)+'</h1></div></header>';
+  h+='<header class="t-head" style="--h:'+g.hue+';--gc:'+gcOf(t.group)+'"><span class="num big">'+num(t.n)+'</span><div><div class="crumb">'+esc(g.name)+'</div><h1>'+esc(t.name)+'</h1></div></header>';
   if(t.note)h+='<aside class="callout key"><b>Exam format</b><p>'+esc(t.note)+'</p></aside>';
   var syl='<ul class="ul">'+t.adv.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
      '<details class="found"><summary>Foundation: Introductory + Certified</summary><ul class="ul">'+t.found.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>';
@@ -346,6 +353,7 @@ function topic(id,bi){E=null;document.body.classList.remove('editing');
 
 function search(q){
   q=q.trim().toLowerCase();if(!q){route();return}
+  renderNav(null,null);
   var h='<a class="back" href="#/" id="clr">← All sections</a><section class="panel"><div class="panel-head"><h2>Results for “'+esc(q)+'”</h2></div>',n=0;
   TOPICS.forEach(function(t){
     var hits=[];
@@ -359,7 +367,10 @@ function search(q){
   document.getElementById('clr').onclick=function(e){e.preventDefault();qEl.value='';location.hash='#/';route()};
 }
 
-function route(){var m=location.hash.match(/^#\/t\/([\w-]+)(?:\/(\d+))?/);if(m){qEl.value='';topic(m[1],m[2]?+m[2]-1:0)}else{home();window.scrollTo(0,0)}}
+function groupPage(id){var g=groupOf(id);if(!g){location.hash='#/';return}
+  document.body.classList.remove('adv-only');renderNav(id,null);
+  app.innerHTML='<section class="group" style="--h:'+g.hue+';--gc:'+gcOf(id)+'"><div class="group-head"><h2>'+esc(g.name)+'</h2><p>'+esc(g.blurb)+'</p></div><div class="grid">'+TOPICS.filter(function(t){return t.group===id}).map(card).join('')+'</div></section>';window.scrollTo(0,0)}
+function route(){var m=location.hash.match(/^#\/t\/([\w-]+)(?:\/(\d+))?/),gm=location.hash.match(/^#\/g\/([\w-]+)/);if(m){qEl.value='';topic(m[1],m[2]?+m[2]-1:0)}else if(gm){qEl.value='';groupPage(gm[1])}else{home();window.scrollTo(0,0)}}
 window.addEventListener('hashchange',route);
 qEl.addEventListener('input',function(){search(qEl.value)});
 
