@@ -105,7 +105,7 @@ function loadNotes(){
 /* ---- views ---- */
 var GC={france:'#CFE3F7',europe:'#D4EED9',newworld:'#FFF1B8',styles:'#E4D9F7',beyond:'#FFE0C7',skills:'#D0EFE8'};
 function gcOf(id){return GC[id]||'#E3E9EC'}
-function renderNav(gid,tid){var el=document.getElementById('nav');if(!el)return;
+function renderNav(gid,tid){var el=document.getElementById('nav');if(!el)return;if(!gid){el.innerHTML='';return}
   var h='<div class="gtabs">'+GROUPS.map(function(g){return '<a class="gtab'+(g.id===gid?' on':'')+'" style="--gc:'+gcOf(g.id)+'" href="#/g/'+g.id+'">'+esc(g.name)+'</a>'}).join('')+'</div>';
   if(gid){h+='<div class="rtabs" style="--gc:'+gcOf(gid)+'">'+TOPICS.filter(function(t){return t.group===gid}).map(function(t){return '<a class="rtab'+(t.id===tid?' on':'')+'" href="#/t/'+t.id+'">'+esc(t.name)+(hasNotes(t)?'<i class="nd" title="Has notes"></i>':'')+'</a>'}).join('')+'</div>'}
   el.innerHTML=h}
@@ -117,17 +117,19 @@ function card(t){
 }
 
 function home(){document.body.classList.remove('adv-only');renderNav(null,null);
-  var ready=TOPICS.filter(hasNotes).length,h='';
-  h+='<section class="intro"><p class="eyebrow">Court of Master Sommeliers Europe · 2026/27</p><h1>Advanced Sommelier</h1>'+
-     '<p>My study notes, organised by syllabus section. Each topic has what the syllabus asks for at Advanced level and, once researched, my notes on it.</p>'+
-     '<p class="count">'+TOPICS.length+' sections · '+ready+' with notes written</p></section>';
-  GROUPS.forEach(function(g){
-    var list=TOPICS.filter(function(t){return t.group===g.id});
-    h+='<section class="group" style="--h:'+g.hue+';--gc:'+gcOf(g.id)+'"><div class="group-head"><h2>'+esc(g.name)+'</h2><p>'+esc(g.blurb)+'</p></div><div class="grid">'+list.map(card).join('')+'</div></section>';
-  });
+  var ready=TOPICS.filter(hasNotes).length,h='',cont='',last=S.last&&topicById(S.last.id);
+  if(last){var sp=hasNotes(last)?splitBlocks(last.notes):null,bi=S.last.bi||0,bt=sp&&sp.blocks[bi]?sp.blocks[bi].title:'';
+    cont='<a class="resume" href="#/t/'+last.id+(sp&&sp.blocks.length?'/'+(bi+1):'')+'"><span class="rl">CONTINUE WHERE YOU LEFT OFF</span><b>'+esc(last.name)+'</b>'+(bt?'<span class="rs">'+esc(bt)+'</span>':'')+'<span class="ra">Open →</span></a>'}
+  h+='<section class="hero"><div><p class="eyebrow">Court of Master Sommeliers Europe · 2026/27</p><h1>Advanced Sommelier</h1>'+
+     '<p class="lede">My study notes, organised by syllabus section. Each topic has what the syllabus asks for at Advanced level and, once researched, my notes on it.</p>'+
+     '<p class="count">'+TOPICS.length+' sections · '+ready+' with notes written</p></div>'+cont+'</section>';
+  h+='<section class="groups">'+GROUPS.map(function(g){
+    var list=TOPICS.filter(function(t){return t.group===g.id}),n=list.filter(hasNotes).length;
+    return '<article class="gcard" style="--gc:'+gcOf(g.id)+'"><a class="gc-head" href="#/g/'+g.id+'"><span class="gc-t">'+esc(g.name)+'</span><span class="gc-b">'+esc(g.blurb)+'</span></a>'+
+      '<div class="gc-pills">'+list.map(function(t){return '<a class="pill" href="#/t/'+t.id+'">'+esc(t.name)+(hasNotes(t)?'<i class="nd"></i>':'')+'</a>'}).join('')+'</div>'+
+      '<div class="gc-foot"><span>'+list.length+' topics · '+n+' with notes</span><a href="#/g/'+g.id+'">Open →</a></div></article>'}).join('')+'</section>';
   app.innerHTML=h;
 }
-
 /* ---- long topics: blocks (## headings), levels and my own editable notes ---- */
 function splitBlocks(notes){
   var pre=[],blocks=[],src=null,cur=null;
@@ -295,14 +297,13 @@ function finishEdit(y){var id=E.topic,bi=E.bi;E=null;document.body.classList.rem
 function topic(id,bi){E=null;document.body.classList.remove('editing');
   var t=topicById(id); if(!t){location.hash='#/';return}
   renderNav(t.group,t.id);
-  bi=bi||0;
+  bi=bi||0;S.last={id:id,bi:bi};save();
   var g=groupOf(t.group),idx=TOPICS.indexOf(t),h='';
   var pv=TOPICS[idx-1],nx=TOPICS[idx+1];
   var sp=hasNotes(t)?splitBlocks(t.notes):null,nb=sp?sp.blocks.length:0;
   if(nb&&(bi<0||bi>=nb))bi=0;
   document.body.classList.toggle('adv-only',!!nb&&S.lvl==='A');
-  h+='<a class="back" href="#/">← All sections</a>';
-  h+='<header class="t-head" style="--h:'+g.hue+';--gc:'+gcOf(t.group)+'"><span class="num big">'+num(t.n)+'</span><div><div class="crumb">'+esc(g.name)+'</div><h1>'+esc(t.name)+'</h1></div></header>';
+    h+='<header class="t-head" style="--h:'+g.hue+';--gc:'+gcOf(t.group)+'"><span class="num big">'+num(t.n)+'</span><div><div class="crumb"><a href="#/">All sections</a> › <a href="#/g/'+g.id+'">'+esc(g.name)+'</a></div><h1>'+esc(t.name)+'</h1></div></header>';
   if(t.note)h+='<aside class="callout key"><b>Exam format</b><p>'+esc(t.note)+'</p></aside>';
   var syl='<ul class="ul">'+t.adv.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
      '<details class="found"><summary>Foundation: Introductory + Certified</summary><ul class="ul">'+t.found.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>';
