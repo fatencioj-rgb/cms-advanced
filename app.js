@@ -513,8 +513,8 @@ function cvClean(html){
   return tp.innerHTML}
 function cvText(html){var d=document.createElement('div');d.innerHTML=cvClean(html);return (d.textContent||'').replace(/\s+/g,' ').trim()}
 
-var CV_FONTS=[['','Font'],['f-sans','Text'],['f-mono','Titles'],['f-serif','Definitions'],['f-hand','Handwriting']];
-var CV_SIZES=[['','Size'],['s-s','Small'],['s-m','Normal'],['s-l','Large'],['s-xl','Extra large']];
+var CV_FONTS=[['','Font'],['f-cal','Calibri'],['f-con','Consolas']];
+var CV_SIZES=[['','Size (px)']].concat([10,11,12,13,14,15,16,18,20,22,24,28,32,36].map(function(n){return ['s-'+n,n+' px']}));
 function tbB(a,label,title,extra){return '<button type="button" class="tb-b'+(extra||'')+'" data-cv="'+a+'" title="'+esc(title||label)+'" aria-label="'+esc(title||label)+'">'+label+'</button>'}
 function cvToolbar(){
   return '<div class="cvtb" id="cvtb" role="toolbar" aria-label="Insert and format">'+
