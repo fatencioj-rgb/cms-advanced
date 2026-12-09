@@ -352,6 +352,37 @@ Source: [Union des Grands Crus de Bordeaux, châteaux](https://ugcb.net/chateaux
 
 ## 3. Graves and Pessac-Léognan
 
+### At a glance: Graves and Pessac-Léognan
+
+::: columns
+::: col Graves
+[[map: Graves appellation]]
+> KEY POINTS: Red and dry white. Merlot-led reds. Name comes from the gravel.
+- 3,350 ha · 42 communes · about 200 growers
+- Reds: Merlot 59%, Cabernet Sauvignon 33%, Cabernet Franc 3%
+- Whites: Sémillon 48%, Sauvignon Blanc 45%, Muscadelle 4%, Sauvignon Gris 3%
+- Graves Supérieures: semi-sweet whites
+- Source: [CIVB, Graves](https://www.bordeaux.com/en/designations/graves/graves/)
+:::
+::: col Pessac-Léognan
+[[map: Pessac-Léognan, 10 communes]]
+> KEY POINTS: Created in 1987. Closest appellation to Bordeaux city.
+- 1,880 ha · reds 86% · dry whites
+- (A) 10 communes: Pessac, Léognan, Mérignac, Talence, Gradignan, Canéjan, Villenave-d'Ornon, Cadaujac, Martillac, Saint-Médard-d'Eyrans
+- Whites: Sauvignon Blanc, Sauvignon Gris, Sémillon, Muscadelle
+- Source: [CIVB, Pessac-Léognan](https://www.bordeaux.com/en/designations/graves/pessac-leognan/)
+:::
+::: col Graves classification
+[[map: Classified estates, Pessac-Léognan]]
+> KEY POINTS: 14 estates, one level, all in Pessac-Léognan. 1953, revised 1959.
+- (A) Red, white or both: 5 red only, 2 white only, 7 both
+- (A) Label reads "Cru Classé de Graves"
+- (A) Haut-Brion: classified twice (1855 and Graves)
+- (A) La Mission Haut-Brion is in Talence, not Pessac
+- Source: [CIVB, Graves classification](https://www.bordeaux.com/en/classifications/graves/)
+:::
+:::
+
 ### The appellations (Introductory and Certified)
 
 | Appellation | What to know |
@@ -416,6 +447,45 @@ Source: [Union des Grands Crus de Bordeaux, châteaux](https://ugcb.net/chateaux
 ---
 
 ## 4. Sauternes, Barsac and the sweet-wine neighbours
+
+### At a glance: Sauternes, Barsac and neighbours
+
+::: columns
+::: col Sauternes
+[[map: The five communes of Sauternes]]
+> KEY POINTS: Five communes, 27 classified growths, Yquem alone as Premier Cru Supérieur.
+- 1,200 ha · 140 winegrowers
+- Sauternes, Bommes, Fargues, Preignac, Barsac
+- Cool Ciron meets warmer Garonne
+- Sémillon over 80% in the great growths
+- Source: [CIVB, Sauternes](https://www.bordeaux.com/en/designations/graves-sauternes/sauternes/)
+:::
+::: col Barsac
+[[map: Barsac]]
+> KEY POINTS: Own appellation. Producers may choose Sauternes or Barsac.
+- 400 ha · 30 growers · 10 classified growths
+- Style: fresher and more mineral
+- Sources: [CIVB, Barsac](https://www.bordeaux.com/en/designations/graves-sauternes/barsac/), [Conseil](https://gcc-1855.fr/sauternes/terroirGCC1855sauternes-en.pdf)
+:::
+::: col Noble rot and harvest
+[[map: Botrytis cycle]]
+> KEY POINTS: Ripe grapes plus misty mornings and sunny afternoons. Pick in several passes.
+- (A) Five or six passes, sometimes nine or ten, by hand
+- (A) Legal maximum 25 hl/ha, great growths 10 to 15 hl/ha
+- (A) Fermentation stops at about 13.5 to 14% alcohol, 3.5 to 4% potential
+- (A) Ageing 18 months to two years, sometimes three
+- Source: [Conseil](https://gcc-1855.fr/sauternes/terroirGCC1855sauternes-en.pdf)
+:::
+::: col Neighbours
+[[map: Sweet-wine neighbours]]
+> KEY POINTS: Cérons, Graves Supérieures, Sainte-Croix-du-Mont, Loupiac, Cadillac, Premières Côtes.
+- Cérons: 12 estates, 25 ha
+- Sainte-Croix-du-Mont: 22 estates, 200 ha
+- Loupiac: 18 estates, 300 ha
+- Details in the table below
+- Source: [CIVB, designations](https://www.bordeaux.com/en/designations/)
+:::
+:::
 
 ### Where the wines come from (Introductory and Certified)
 
