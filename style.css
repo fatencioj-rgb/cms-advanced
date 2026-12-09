@@ -528,3 +528,19 @@ details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .cvlay>*{min-width:0}.cvd{overflow-wrap:anywhere}
 @media (max-width:760px){.cmap{width:100%!important}.cimg{max-width:100%!important}}
 @media (max-width:760px){.cvlay,.syhid .cvlay{grid-template-columns:minmax(0,1fr)}}
+
+/* free placement, lock and zoom */
+.cvd{position:relative}
+.cvd>span[data-f="free"]{position:absolute;z-index:3;margin:0;float:none}
+.cimg,.cmap{overflow:hidden}
+.cimg img,.cmap img{transform-origin:50% 50%}
+.m-rs{right:2px;bottom:2px}
+.m-ui{max-width:calc(100% - 40px)}
+.m-ui .m-mv{cursor:move}
+.m-lock{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:#fff;color:#55606B;display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
+.m-lock:focus-visible{outline:2px solid #2F4858;outline-offset:2px}
+.cimg:hover>.m-lock,.cmap:hover>.m-lock,.sel>.m-lock{display:flex}
+.locked>.m-lock{display:flex;color:#2F4858}
+.locked>.m-ui,.locked>.m-rs{display:none!important}
+.locked{outline:none!important}.locked img{cursor:default}
+.zoomed img{cursor:move}
