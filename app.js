@@ -130,10 +130,27 @@ function loadNotes(){
 /* ---- views ---- */
 var GC={france:'#CFE3F7',europe:'#D4EED9',newworld:'#FFF1B8',styles:'#E4D9F7',beyond:'#FFE0C7',skills:'#D0EFE8'};
 function gcOf(id){return GC[id]||'#E3E9EC'}
-function renderNav(gid,tid){var el=document.getElementById('nav');if(!el)return;if(!gid){el.innerHTML='';return}
-  var h='<div class="gtabs">'+GROUPS.map(function(g){return '<a class="gtab'+(g.id===gid?' on':'')+'" style="--gc:'+gcOf(g.id)+'" href="#/g/'+g.id+'">'+esc(g.name)+'</a>'}).join('')+'</div>';
-  if(gid){h+='<div class="rtabs" style="--gc:'+gcOf(gid)+'">'+TOPICS.filter(function(t){return t.group===gid}).map(function(t){return '<a class="rtab'+(t.id===tid?' on':'')+'" href="#/t/'+t.id+'">'+esc(t.name)+(hasNotes(t)?'<i class="nd" title="Has notes"></i>':'')+'</a>'}).join('')+'</div>'}
-  el.innerHTML=h}
+var GDOT={france:'#7FA7D6',europe:'#7FB685',newworld:'#D9C15B',styles:'#B49FDC',beyond:'#E0A458',skills:'#6FC2C0'},SIDEO={};
+function dotOf(id){return GDOT[id]||'#8FA1AC'}
+/* side menu (OneNote style): groups with a small colour dot; only the open group shows its regions */
+function renderNav(gid,tid){var el=document.getElementById('nav');if(!el)return;
+  document.body.classList.add('side');document.body.classList.remove('home');document.body.classList.toggle('sidehid',!!S.sideHide);
+  if(gid)SIDEO[gid]=1;
+  el.innerHTML='<div class="sd">'+GROUPS.map(function(g){var op=!!SIDEO[g.id],list=TOPICS.filter(function(t){return t.group===g.id});
+    return '<div class="sd-g'+(g.id===gid?' cur':'')+'"><button type="button" class="sd-gh" data-g="'+g.id+'" aria-expanded="'+op+'"><i style="background:'+dotOf(g.id)+'"></i><span>'+esc(g.name)+'</span><em>'+(op?'▾':'▸')+'</em></button>'+
+      '<div class="sd-l"'+(op?'':' hidden')+'>'+list.map(function(t){return '<a class="sd-t'+(t.id===tid?' on':'')+'" href="#/t/'+t.id+'"'+(t.id===tid?' aria-current="page"':'')+'>'+esc(t.name)+'</a>'}).join('')+'</div></div>'}).join('')+
+    '<div class="sd-foot"><button type="button" class="sd-hide" id="sdHide">« Hide this menu</button></div></div>';
+  el.querySelectorAll('.sd-gh').forEach(function(b){b.onclick=function(){var g=b.dataset.g;SIDEO[g]=!SIDEO[g];var l=b.nextElementSibling;l.hidden=!SIDEO[g];b.setAttribute('aria-expanded',!!SIDEO[g]);b.querySelector('em').textContent=SIDEO[g]?'▾':'▸'}});
+  document.getElementById('sdHide').onclick=function(){S.sideHide=1;save();document.body.classList.add('sidehid');document.body.classList.remove('navopen')};
+  sideChrome()}
+function sideChrome(){if(document.getElementById('sdShow'))return;
+  var s=document.createElement('button');s.type='button';s.id='sdShow';s.className='sd-show';s.setAttribute('aria-label','Show the menu');s.title='Show the menu';s.textContent='»';
+  s.onclick=function(){S.sideHide=0;save();document.body.classList.remove('sidehid')};document.body.appendChild(s);
+  var bg=document.createElement('button');bg.type='button';bg.id='sdBurger';bg.className='sd-burger';bg.setAttribute('aria-label','Menu');bg.innerHTML='<span></span><span></span><span></span>';
+  bg.onclick=function(){document.body.classList.toggle('navopen');if(S.sideHide){S.sideHide=0;save();document.body.classList.remove('sidehid')}};
+  var ti=document.querySelector('.top-in');if(ti)ti.insertBefore(bg,ti.firstChild);
+  var sc=document.createElement('div');sc.className='sd-scrim';sc.onclick=function(){document.body.classList.remove('navopen')};document.body.appendChild(sc);
+  window.addEventListener('hashchange',function(){document.body.classList.remove('navopen')})}
 function card(t){
   var g=groupOf(t.group);
   return '<a class="card" style="--h:'+g.hue+';--gc:'+gcOf(t.group)+'" href="#/t/'+t.id+'"><span class="num">'+num(t.n)+'</span>'+
@@ -141,9 +158,9 @@ function card(t){
     (hasNotes(t)?'<span class="tag ready">Notes</span>':'<span class="tag">Outline</span>')+'</a>';
 }
 
-function home(){document.body.classList.remove('adv-only');renderNav(null,null);
+function home(){document.body.classList.remove('adv-only','side','navopen');document.body.classList.add('home');var nv=document.getElementById('nav');if(nv)nv.innerHTML='';
   /* the index (portada) lives in home.js; it receives what it needs here */
-  var api={app:app,S:S,TOPICS:TOPICS,GROUPS:GROUPS,topicById:topicById,hasNotes:hasNotes,gcOf:gcOf,esc:esc,splitBlocks:splitBlocks,
+  var api={app:app,S:S,TOPICS:TOPICS,GROUPS:GROUPS,topicById:topicById,hasNotes:hasNotes,gcOf:gcOf,dotOf:dotOf,esc:esc,splitBlocks:splitBlocks,
     /* own data that syncs with GitHub like My own additions: use keys that start with 'home:' (text only; store JSON as a string) */
     getNote:function(k){return S.n[k]||''},
     setNote:function(k,v){S.n[k]=v;S.d[k]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)},
