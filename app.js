@@ -503,6 +503,9 @@ function cvClean(html){
       else if(k==='data-z')ok=/^[1-8](\.\d+)?$/.test(v);
       else if(k==='data-px'||k==='data-py')ok=/^-?\d(\.\d+)?$/.test(v);
       else if(k==='data-lock')ok=v==='1';
+      else if(k==='data-id')ok=/^s[\w]{3,14}$/.test(v);
+      else if(k==='data-col')ok=/^\d$/.test(v);
+      else if(k==='data-fold')ok=v==='1';
       else if(k==='data-src')ok=/^images\/uploads\/[\w-]+\/[\w]+\.jpg$/.test(v);
       else if(k==='data-priv')ok=v==='1';
       else if(k==='data-pins'){try{var j=JSON.parse(v);ok=Array.isArray(j)&&j.every(function(p){return typeof p.x==='number'&&typeof p.y==='number'&&typeof p.t==='string'})}catch(e){ok=false}}
@@ -525,7 +528,7 @@ function cvSerialize(d){var c=d.cloneNode(true);
   c.querySelectorAll('[style]').forEach(function(x){x.removeAttribute('style')});
   var out=cvClean(c.innerHTML);return /^\s*(<p><br><\/p>)?\s*$/.test(out)?'':out}
 function cvDecorate(root){
-  [].forEach.call(root.children,function(p){var s=(p.getAttribute('data-sy')||'').split(',').filter(Boolean);if(s.length)p.setAttribute('data-syl',cvSyl(s));else p.removeAttribute('data-syl')});
+  root.querySelectorAll('[data-sy],[data-syl]').forEach(function(p){var s=(p.getAttribute('data-sy')||'').split(',').filter(Boolean);if(s.length)p.setAttribute('data-syl',cvSyl(s));else p.removeAttribute('data-syl')});
   root.querySelectorAll('span.cimg,span.cmap').forEach(cvMedia);
   root.querySelectorAll('.cnote').forEach(function(n){var w=+n.getAttribute('data-w');n.style.width=w?w+'px':'';if(!/\brem-[ygbr]\b/.test(n.className)){var o=n.classList.contains('trap')?'r':'y';n.className='cnote rem-'+o}if(!(n.firstElementChild&&n.firstElementChild.classList.contains('rem-t'))){var tt=document.createElement('div');tt.className='rem-t';tt.textContent='Title';n.insertBefore(tt,n.firstChild)}});
   root.querySelectorAll('a[href]').forEach(function(a){a.title='Ctrl+click to open'});
@@ -579,7 +582,7 @@ function cvRemOp(a,v){var b=cvRemBox();if(!b)return;var d=document.getElementByI
   else{var w=b.offsetWidth;if(a==='remf'){b.removeAttribute('data-w');b.style.width=''}
     else{w=Math.max(160,Math.min(d.clientWidth,w+(a==='remw'?80:-80)));if(w>=d.clientWidth){b.removeAttribute('data-w');b.style.width=''}else{b.setAttribute('data-w',w);b.style.width=w+'px'}}}
   cvChanged()}
-function cvCtx(){var c=document.getElementById('cvCtx');if(!c)return;c.hidden=!(cvCell()||cvColBox());var rm=document.getElementById('cvRem');if(rm)rm.hidden=!cvRemBox();var row=document.getElementById('cvCtxRow');if(row)row.classList.toggle('on',!c.hidden||(rm&&!rm.hidden))}
+function cvCtx(){var c=document.getElementById('cvCtx');if(!c)return;c.hidden=!(cvCell()||cvColBox());var rm=document.getElementById('cvRem');if(rm)rm.hidden=!cvRemBox();var sb=document.getElementById('cvSub');if(sb)sb.hidden=!srBox();var row=document.getElementById('cvCtxRow');if(row)row.classList.toggle('on',!c.hidden||(rm&&!rm.hidden)||(sb&&!sb.hidden))}
 function cvTblOp(op){var cell=cvCell(),col=cvColBox();
   if(cell){var tr=cell.parentNode,tb=tr.parentNode,ix=[].indexOf.call(tr.children,cell);
     if(op==='addrow'){var nr=document.createElement('tr');[].forEach.call(tr.children,function(){var td=document.createElement('td');td.innerHTML='<br>';nr.appendChild(td)});tr.after(nr)}
@@ -603,7 +606,7 @@ function cvSyPop(){var r=cvRange(),pop=document.getElementById('syPop');if(!r){a
   pop.querySelectorAll('input').forEach(function(cb){cb.onchange=function(){var v=[].filter.call(pop.querySelectorAll('input'),function(x){return x.checked}).map(function(x){return x.value});
     if(v.length)CV.syTop.setAttribute('data-sy',v.join(','));else CV.syTop.removeAttribute('data-sy');cvDecorate(document.getElementById('cvd'));cvCount();cvChanged()}});
   document.getElementById('sypX').onclick=document.getElementById('sypOk').onclick=function(){pop.hidden=true}}
-function cvGoSy(k,btn){var d=document.getElementById('cvd'),list=[].filter.call(d.children,function(p){return (p.getAttribute('data-sy')||'').split(',').indexOf(k)>-1});
+function cvGoSy(k,btn){var d=document.getElementById('cvd'),list=[].filter.call(d.querySelectorAll('[data-sy]'),function(p){return (p.getAttribute('data-sy')||'').split(',').indexOf(k)>-1});
   document.querySelectorAll('.sy-it.on').forEach(function(b){if(b!==btn)b.classList.remove('on')});btn.classList.add('on');
   if(!list.length){btn.classList.add('none');setTimeout(function(){btn.classList.remove('none')},1400);return}
   var i=(CV.cyc[k]||0)%list.length;CV.cyc[k]=i+1;var el=list[i];
@@ -631,7 +634,8 @@ function cvBind(d){
       var rtt=n.closest('.rem-t');if(rtt){e.preventDefault();var nx=rtt.nextElementSibling;if(!nx){nx=document.createElement('p');nx.innerHTML='<br>';rtt.after(nx)}cvCaretEnd(nx);return}var p=n.closest('p,h3');var box=p&&p.parentNode&&p.parentNode.closest&&p.parentNode.closest('.cnote,.chide');
       if(p&&box&&p.parentNode===box&&!p.textContent.trim()&&p===box.lastElementChild&&box.children.length>1){e.preventDefault();var np=document.createElement('p');np.innerHTML='<br>';cvTop(box).after(np);p.remove();cvCaretEnd(np);cvChanged()}}
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^[biu]$/i.test(e.key)){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()]);cvChanged()}});
-  d.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(/^#\//.test(a.getAttribute('href')))location.hash=a.getAttribute('href');else window.open(a.href,'_blank','noopener');return}
+  d.addEventListener('click',function(e){var shd=e.target.closest('#cvd>.subr>.subr-h');if(shd&&e.offsetX<36){var sb2=shd.parentNode;if(sb2.getAttribute('data-fold')==='1')sb2.removeAttribute('data-fold');else sb2.setAttribute('data-fold','1');cvChanged();return}
+    var a=e.target.closest('a[href]');if(a&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(/^#\//.test(a.getAttribute('href')))location.hash=a.getAttribute('href');else window.open(a.href,'_blank','noopener');return}
     var li=e.target.closest('ul.cl>li');if(li&&e.offsetX<26){li.setAttribute('data-c',li.getAttribute('data-c')==='1'?'0':'1');cvChanged()}
     var hd=e.target.closest('.chide');if(hd&&!hd.classList.contains('open'))hd.classList.add('open');
     d.querySelectorAll('span.sel').forEach(function(s){if(!s.contains(e.target))s.classList.remove('sel')});
@@ -663,6 +667,7 @@ function cvBind(d){
     else if(a==='undo'||a==='redo'){d.focus();ex(a)}
     else if(/^(add|del)(row|col)$/.test(a))cvTblOp(a);
     else if(a==='sy')cvLinkStart();
+    else if(a==='subr')srInsert();else if(a==='mem')memOpen();else if(a==='src'||a==='sfold'||a==='sunpin')srOp(a,v);
     cvCtx()});
   tb.querySelectorAll('select').forEach(function(s){s.onchange=function(){cvRange();var k=s.dataset.cv;
     if(k==='block'){if(s.value){d.focus();cvRange();document.execCommand('formatBlock',false,s.value.toUpperCase());cvChanged()}}else cvWrap(k==='font'?'f':'s',s.value);s.selectedIndex=0;d.focus()}});
@@ -676,6 +681,7 @@ function cvBind(d){
   document.querySelectorAll('.sy-g').forEach(function(g){g.onclick=function(){var l=g.nextElementSibling,open=l.hidden;l.hidden=!open;g.setAttribute('aria-expanded',open);if(!CV.link){S.syO=S.syO||{A:1};S.syO[g.dataset.g]=open?1:0;save()}}});
   document.querySelectorAll('.sy-it').forEach(function(b){b.onclick=function(){if(CV.link)cvLinkToggle(b.dataset.sy);else cvGoSy(b.dataset.sy,b)}});
 }
+if(!window.__memEsc){document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('memo'))memClose()});window.__memEsc=1}
 function cvSelWatch(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var s=window.getSelection();if(s&&s.rangeCount&&d.contains(s.getRangeAt(0).commonAncestorContainer)){CV.r=s.getRangeAt(0).cloneRange();cvCtx()}}
 var PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',pdfLib=null;
 function isPdf(f){return f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))}
@@ -795,9 +801,11 @@ function cvToolbar(){
    '<div class="tg tb-ins"><button type="button" class="tb-b tb-insb" id="insBtn" aria-haspopup="true" aria-expanded="false">+ Insert</button><div class="ins-menu" id="insMenu" hidden>'+
      ins.map(function(x){return '<button type="button" class="ins-it" data-cv="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+
      '<label class="ins-chk"><input type="checkbox" id="cvPriv"> Keep the next picture on this device only</label></div></div>'+
+   '<div class="tg">'+tbB('subr','+ Sub-region','Add a commune or district with its own number and colour')+tbB('mem','Memory map','Your map with every key line around it')+'</div>'+
    '<div class="tg">'+tbB('up','↑','Move this piece up')+tbB('down','↓','Move this piece down')+tbB('undo','↶','Undo')+tbB('redo','↷','Redo')+'</div>'+
    '<div class="tg tg-end">'+tbB('sy','Link to syllabus','Link the piece where the cursor is to syllabus points',' prim')+'</div>'+
    '<div class="tb-ctx" id="cvCtxRow">'+
+   '<div class="tg tg-ctx" id="cvSub" hidden><span class="tg-l">Sub-region</span>'+SR_COL.map(function(c,i){return '<button type="button" class="tb-sw" data-cv="src" data-v="'+i+'" title="Colour '+(i+1)+'" aria-label="Sub-region colour '+(i+1)+'" style="background:'+c+'"></button>'}).join('')+tbB('sfold','Fold / unfold')+tbB('sunpin','Remove its pin')+'</div>'+
    '<div class="tg tg-ctx" id="cvRem" hidden><span class="tg-l">Reminder</span>'+[['y','#FFE45E','Yellow'],['g','#A6E3A1','Green'],['b','#9CCBFF','Blue'],['r','#FFB0C8','Pink']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="remc" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="Reminder colour: '+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('remn','Narrower')+tbB('remw','Wider')+tbB('remf','Full width')+'</div>'+
    '<div class="tg tg-ctx" id="cvCtx" hidden><span class="tg-l">Table / columns</span>'+tbB('addrow','+ Row')+tbB('addcol','+ Column')+tbB('delrow','− Row')+tbB('delcol','− Column')+'</div></div>'+
    '<input type="file" id="cvFile" accept="image/*,application/pdf,.pdf" hidden></div>'}
@@ -817,17 +825,19 @@ function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','a
   var items=syItems(t);
   var h='<div class="cvwrap'+(S.syHide?' syhid':'')+'" id="cvwrap">'+cvToolbar()+'<div class="cvlay">'+syHTML(t,items)+
     '<section class="cv"><div class="cv-top"><h1 class="cv-h">'+esc(t.name)+'</h1><p class="cv-st" id="cvSt"></p></div>'+
-    '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section></div></div>';
+    '<div class="kpb"><b>Key points to remember</b><div id="kpEd" class="kp-ed" contenteditable="true" spellcheck="true" data-ph="One or two lines: what you must never forget about '+esc(t.name)+'"></div></div>'+
+    '<div class="hub" id="hub"></div>'+
+    '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section><aside class="wai" id="wai"></aside></div></div>';
   app.innerHTML=h;window.scrollTo(0,0);
   CV={id:id,t:t,items:items,dirty:false,timer:null,r:null,cyc:{},link:null};
-  var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvStatus();
+  var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvStatus();kpBind(id);CV.hubSig='';hubRender();
   pullNotes().then(function(){if(!CV||CV.id!==id||CV.dirty||document.activeElement===d)return;var cur=cvSerialize(d),rem=cvClean(S.n[cvKey(id)]||'');if(rem!==cur){cvLoad(d)}cvStatus();if(GH)pushNotes()});
 }
 function cvCount(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var c={};
-  [].forEach.call(d.children,function(p){(p.getAttribute('data-sy')||'').split(',').filter(Boolean).forEach(function(k){c[k]=(c[k]||0)+1})});
-  document.querySelectorAll('.sy-it').forEach(function(b){var n=c[b.dataset.sy]||0;b.querySelector('.sy-c').textContent=n?n:'';b.classList.toggle('has',n>0)})}
+  [].forEach.call(d.querySelectorAll('[data-sy]'),function(p){(p.getAttribute('data-sy')||'').split(',').filter(Boolean).forEach(function(k){c[k]=(c[k]||0)+1})});
+  document.querySelectorAll('.sy-it').forEach(function(b){var n=c[b.dataset.sy]||0;b.querySelector('.sy-c').textContent=n?n:'';b.classList.toggle('has',n>0)});hubRender()}
 function cvLinkStart(){var w=document.getElementById('cvwrap');if(CV.link){cvLinkEnd();return}
-  var r=cvRange(),top=r&&cvTop(r.startContainer);var st=document.getElementById('cvSt');
+  var r=cvRange(),top=r&&cvBlock(r.startContainer);var st=document.getElementById('cvSt');
   if(!top){if(st)st.textContent='Click inside the piece of your notes you want to link, then press Link to syllabus.';return}
   CV.link=top;top.classList.add('linking');w.classList.add('linkmode');w.classList.remove('syhid');
   document.getElementById('syLink').hidden=false;document.getElementById('syLinkQ').textContent='“'+((top.textContent||'').trim().slice(0,60)||'Picture')+'”';
@@ -839,6 +849,78 @@ function cvLinkToggle(k){var p=CV.link;if(!p)return;var cur=(p.getAttribute('dat
 function cvLinkEnd(){var w=document.getElementById('cvwrap');if(CV.link)CV.link.classList.remove('linking');CV.link=null;if(w){w.classList.remove('linkmode');if(S.syHide)w.classList.add('syhid')}
   var b=document.getElementById('syLink');if(b)b.hidden=true;cvLinkMark();
   var o=S.syO||{A:1};document.querySelectorAll('.sy-g').forEach(function(g){var op=!!o[g.dataset.g];g.nextElementSibling.hidden=!op;g.setAttribute('aria-expanded',op)})}
+
+/* ---- map-first region: key points, hub map with numbered sub-regions, "where am I", memory map ---- */
+var SR_COL=['#7FA7D6','#E0A458','#7FB685','#B49FDC','#E58F8F','#6FC2C0','#D9C15B','#C9A27E'];
+var SR_SLOTS=['Where &amp; soil','Grapes &amp; style','Quality &amp; classification','Producers &amp; sites','Numbers','Watch out'];
+function hubGet(){try{return JSON.parse(S.n[CV.id+':hub']||'{}')||{}}catch(e){return {}}}
+function hubPut(h){var k=CV.id+':hub';S.n[k]=JSON.stringify(h);S.d[k]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500);CV.hubSig='';hubRender()}
+function subrs(){return [].slice.call(document.querySelectorAll('#cvd>.subr')).map(function(el,i){var hd=el.querySelector('.subr-h'),kl=el.querySelector('.subr-kl');
+  return {el:el,id:el.getAttribute('data-id'),n:i+1,col:SR_COL[(+el.getAttribute('data-col')||0)%SR_COL.length],name:(hd&&hd.textContent.trim())||'Sub-region',kl:(kl&&kl.textContent.trim())||''}})}
+function hubMapHTML(h,list,id,big){var pins=h.pins||{};
+  return '<div class="hubm'+(big?' big':'')+'" id="'+id+'"><img alt="Region map" data-src="'+esc(h.img)+'" draggable="false">'+
+    list.filter(function(s){return pins[s.id]}).map(function(s){var p=pins[s.id];return '<button type="button" class="hpin" data-sid="'+s.id+'" style="left:'+p.x+'%;top:'+p.y+'%;background:'+s.col+'" title="'+esc(s.name)+'">'+s.n+'</button>'}).join('')+'</div>'}
+function hubImgs(root){root.querySelectorAll('img[data-src]').forEach(function(im){if(!im.getAttribute('src'))im.src=im.getAttribute('data-src');im.onerror=function(){var p=im.parentNode;if(p&&!p.querySelector('.hub-miss')){var m=document.createElement('p');m.className='hub-miss';m.textContent='This map is kept on another device only.';p.appendChild(m)}}});fixLocalImgs(root)}
+function hubRender(){if(!CV)return;var box=document.getElementById('hub'),wai=document.getElementById('wai');if(!box)return;
+  var h=hubGet(),list=subrs(),sig=JSON.stringify([h,list.map(function(s){return [s.id,s.n,s.col,s.name,s.kl]}),CV.placing]);if(sig===CV.hubSig)return;CV.hubSig=sig;
+  var pins=h.pins||{};
+  var mapPart=h.img?hubMapHTML(h,list,'hubMap')+'<div class="hub-act"><label class="b-lite">Change map<input type="file" id="hubFile" accept="image/*,application/pdf,.pdf" hidden></label><label class="hub-priv"><input type="checkbox" id="hubPriv"'+(h.priv?' checked':'')+'> this device only</label></div>'
+    :'<label class="hub-empty"><input type="file" id="hubFile" accept="image/*,application/pdf,.pdf" hidden><b>Add the region map</b><span>JPG, PNG or PDF. It becomes the index of this page.</span></label><label class="hub-priv"><input type="checkbox" id="hubPriv"> keep the map on this device only</label>';
+  var listPart='<div class="hub-lh">Sub-regions'+(list.length?' · in page order':'')+'</div>'+(list.length?list.map(function(s){return '<div class="hub-it'+(CV.cur===s.id?' cur':'')+'" data-sid="'+s.id+'" style="--c:'+s.col+'"><span class="hdot" style="background:'+s.col+'">'+s.n+'</span><span class="hub-tx"><b>'+esc(s.name)+'</b>'+(s.kl?'<em>'+esc(s.kl)+'</em>':'')+'</span>'+
+      (h.img?'<button type="button" class="b-lite hub-place'+(CV.placing===s.id?' on':'')+'" data-place="'+s.id+'">'+(CV.placing===s.id?'Click the map…':(pins[s.id]?'Move pin':'Place on map'))+'</button>':'')+'</div>'}).join('')
+    :'<p class="hub-hint">Press <b>+ Sub-region</b> in the toolbar for each commune or district, in the order you want to learn them (north to south works well). Each one gets a number and a colour.</p>');
+  box.innerHTML='<div class="hub-map'+(CV.placing?' placing':'')+'">'+mapPart+'</div><div class="hub-list">'+listPart+'</div>';
+  hubImgs(box);hubBindMap(document.getElementById('hubMap'),true);
+  var hf=document.getElementById('hubFile');if(hf)hf.onchange=function(){var f=hf.files&&hf.files[0];if(!f)return;var priv=!!(document.getElementById('hubPriv')||{}).checked;
+    (isPdf(f)?pdfToImage(f):Promise.resolve(f)).then(function(ff){if(!ff)return;addFiles(CV.id,[ff],priv).then(function(ids){if(!ids.length)return;var hh=hubGet();hh.img='images/uploads/'+CV.id+'/'+ids[0]+'.jpg';hh.priv=priv?1:0;hubPut(hh)})})};
+  box.querySelectorAll('.hub-it').forEach(function(it){it.onclick=function(e){var pl=e.target.closest('[data-place]');if(pl){CV.placing=CV.placing===pl.dataset.place?null:pl.dataset.place;CV.hubSig='';hubRender();return}srGo(it.dataset.sid)}});
+  if(wai){wai.innerHTML=list.length||h.img?'<div class="wai-h">Where am I</div>'+(h.img?hubMapHTML(h,list,'waiMap'):'')+'<div class="wai-l">'+list.map(function(s){return '<button type="button" class="wai-it'+(CV.cur===s.id?' cur':'')+'" data-sid="'+s.id+'"><span class="hdot sm" style="background:'+s.col+'">'+s.n+'</span>'+esc(s.name)+'</button>'}).join('')+'</div>':'';
+    hubImgs(wai);hubBindMap(document.getElementById('waiMap'),false);wai.querySelectorAll('.wai-it').forEach(function(b){b.onclick=function(){srGo(b.dataset.sid)}})}
+  hubWatch(list)}
+function hubBindMap(m,edit){if(!m)return;
+  m.onclick=function(e){if(e.target.closest('.hpin'))return;if(!edit||!CV.placing||e.target.tagName!=='IMG')return;var r=e.target.getBoundingClientRect(),h=hubGet();h.pins=h.pins||{};
+    h.pins[CV.placing]={x:Math.round((e.clientX-r.left)/r.width*1000)/10,y:Math.round((e.clientY-r.top)/r.height*1000)/10};CV.placing=null;hubPut(h)};
+  m.querySelectorAll('.hpin').forEach(function(p){p.onpointerdown=function(e){e.preventDefault();var im=m.querySelector('img'),rc=im.getBoundingClientRect(),moved=false,sx=e.clientX,sy=e.clientY;if(edit)p.setPointerCapture(e.pointerId);
+    p.onpointermove=function(ev){if(!edit)return;if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>4)moved=true;if(!moved)return;p.style.left=Math.max(0,Math.min(100,(ev.clientX-rc.left)/rc.width*100))+'%';p.style.top=Math.max(0,Math.min(100,(ev.clientY-rc.top)/rc.height*100))+'%'};
+    p.onpointerup=function(){p.onpointermove=p.onpointerup=null;if(moved){var h=hubGet();h.pins=h.pins||{};h.pins[p.dataset.sid]={x:Math.round(parseFloat(p.style.left)*10)/10,y:Math.round(parseFloat(p.style.top)*10)/10};hubPut(h)}else srGo(p.dataset.sid)}}})}
+function srGo(sid){var el=document.querySelector('#cvd>.subr[data-id="'+sid+'"]');if(!el)return;if(el.getAttribute('data-fold')==='1'){el.removeAttribute('data-fold');cvChanged()}
+  var mm=document.getElementById('memo');if(mm)memClose();
+  window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-140,behavior:'smooth'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1600)}
+function hubCur(){if(!CV)return;var line=window.innerHeight*0.4,best=null;subrs().forEach(function(s){var r=s.el.getBoundingClientRect();if(r.top<line)best=s.id});if(!best){var f=subrs()[0];best=f&&f.id}if(best&&best!==CV.cur){CV.cur=best;document.querySelectorAll('.wai-it,.hub-it').forEach(function(b){b.classList.toggle('cur',b.dataset.sid===best)});document.querySelectorAll('#waiMap .hpin').forEach(function(p){p.classList.toggle('cur',p.dataset.sid===best)})}}
+if(!window.__hubScroll){var __hr=0;window.addEventListener('scroll',function(){if(__hr)return;__hr=requestAnimationFrame(function(){__hr=0;hubCur()})},{passive:true});window.__hubScroll=1}
+function hubWatch(list){hubCur();return;if(CV.io)CV.io.disconnect();if(!window.IntersectionObserver||!list.length)return;
+  CV.io=new IntersectionObserver(function(){var best=null,y=170;subrs().forEach(function(s){var r=s.el.getBoundingClientRect();if(r.top<window.innerHeight*0.45&&r.bottom>y)best=s.id});if(best&&best!==CV.cur){CV.cur=best;
+    document.querySelectorAll('.wai-it,.hub-it').forEach(function(b){b.classList.toggle('cur',b.dataset.sid===best)});
+    document.querySelectorAll('#waiMap .hpin').forEach(function(p){p.classList.toggle('cur',p.dataset.sid===best)})}},{threshold:[0,0.2,0.5,1],rootMargin:'-120px 0px -40% 0px'});
+  list.forEach(function(s){CV.io.observe(s.el)})}
+function srInsert(){var name=prompt('Name of the sub-region (for example Pauillac):');if(!name||!name.trim())return;
+  var used=subrs().map(function(s){return SR_COL.indexOf(s.col)}),col=0;for(var i=0;i<SR_COL.length;i++){if(used.indexOf(i)<0){col=i;break}col=used.length%SR_COL.length}
+  var id='s'+Date.now().toString(36);
+  cvInsertBlock('<div class="subr" data-id="'+id+'" data-col="'+col+'"><h2 class="subr-h">'+esc(name.trim().slice(0,60))+'</h2><p class="subr-kl"><br></p><div class="slots">'+SR_SLOTS.map(function(s){return '<div class="slot"><h3>'+s+'</h3><p><br></p></div>'}).join('')+'</div></div>');
+  var el=document.querySelector('#cvd>.subr[data-id="'+id+'"] .subr-kl');if(el)cvCaretEnd(el);CV.hubSig='';hubRender()}
+function srBox(){var r=cvRange();if(!r)return null;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;return n.closest('#cvd>.subr')}
+function srOp(a,v){var b=srBox();if(!b)return;
+  if(a==='src')b.setAttribute('data-col',v);
+  else if(a==='sfold'){if(b.getAttribute('data-fold')==='1')b.removeAttribute('data-fold');else b.setAttribute('data-fold','1')}
+  else if(a==='sunpin'){var h=hubGet();if(h.pins&&h.pins[b.getAttribute('data-id')]){delete h.pins[b.getAttribute('data-id')];hubPut(h)}return}
+  cvChanged();CV.hubSig='';hubRender()}
+/* memory map */
+function memOpen(){var h=hubGet(),list=subrs(),kp=(S.n[CV.id+':kp']||'').trim();var o=document.createElement('div');o.id='memo';o.className='memo';
+  var call=function(s){return '<div class="mcall" style="--c:'+s.col+'"><h3><span class="hdot" style="background:'+s.col+'">'+s.n+'</span>'+esc(s.name)+'</h3><p class="mtx">'+(s.kl?esc(s.kl):'<i>No key line yet</i>')+'</p></div>'};
+  var L=list.filter(function(s,i){return i%2===1}),R=list.filter(function(s,i){return i%2===0});
+  o.innerHTML='<div class="memo-h"><b>'+esc(CV.t.name)+' · Memory map</b><span class="memo-b"><button type="button" class="b-lite" id="memHide">Hide the text: test yourself</button><button type="button" class="b-dark" id="memX">Back to my notes</button></span></div>'+
+    '<div class="memo-g"><div class="memo-c">'+(kp?'<div class="mkp"><b>Key points</b><p class="mtx">'+esc(kp)+'</p></div>':'')+L.map(call).join('')+'</div><div class="memo-m">'+(h.img?hubMapHTML(h,list,'memMap',true):'<p class="hub-hint">Add the region map at the top of the page to see it here.</p>')+'</div><div class="memo-c">'+R.map(call).join('')+'</div></div>';
+  document.body.appendChild(o);document.body.style.overflow='hidden';hubImgs(o);hubBindMap(document.getElementById('memMap'),false);
+  document.getElementById('memX').onclick=memClose;
+  document.getElementById('memHide').onclick=function(){var on=o.classList.toggle('hidetx');this.textContent=on?'Show the text':'Hide the text: test yourself'};
+  o.addEventListener('click',function(e){var t=e.target.closest('.mtx');if(t&&o.classList.contains('hidetx'))t.classList.toggle('show')})}
+function memClose(){var o=document.getElementById('memo');if(o)o.remove();document.body.style.overflow=''}
+function kpBind(id){var k=document.getElementById('kpEd');if(!k)return;k.textContent=S.n[id+':kp']||'';var tmo;
+  k.addEventListener('input',function(){clearTimeout(tmo);tmo=setTimeout(function(){var v=k.textContent.replace(/\s+/g,' ').trim(),key=id+':kp';if((S.n[key]||'')!==v){S.n[key]=v;S.d[key]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)}},600)});
+  k.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('cvd').focus()}});
+  k.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))})}
+function cvBlock(n){var d=document.getElementById('cvd');n=n&&(n.nodeType===1?n:n.parentNode);if(!n||!d.contains(n))return null;
+  var b=n.closest('li,p,h2,h3,.cnote,.ctw,.ccols,.chide');if(b&&b!==d&&d.contains(b)){var w=b.closest('.ctw,.ccols,.cnote,.chide');if(w&&w!==b&&b.tagName!=='P'&&b.tagName!=='LI')b=w;return b}return cvTop(n)}
 
 function search(q){
   q=q.trim().toLowerCase();if(!q){route();return}
@@ -859,7 +941,7 @@ function search(q){
 function groupPage(id){var g=groupOf(id);if(!g){location.hash='#/';return}
   document.body.classList.remove('adv-only');renderNav(id,null);
   app.innerHTML='<section class="group" style="--h:'+g.hue+';--gc:'+gcOf(id)+'"><div class="group-head"><h2>'+esc(g.name)+'</h2><p>'+esc(g.blurb)+'</p></div><div class="grid">'+TOPICS.filter(function(t){return t.group===id}).map(card).join('')+'</div></section>';window.scrollTo(0,0)}
-function route(){if(CV&&CV.dirty)cvSave();CV=null;var m=location.hash.match(/^#\/t\/([\w-]+)(?:\/(\d+))?/),gm=location.hash.match(/^#\/g\/([\w-]+)/);if(m){qEl.value='';topic(m[1],m[2]?+m[2]-1:0)}else if(gm){qEl.value='';groupPage(gm[1])}else{home();window.scrollTo(0,0)}}
+function route(){if(CV&&CV.dirty)cvSave();if(CV&&CV.io)CV.io.disconnect();memClose();CV=null;var m=location.hash.match(/^#\/t\/([\w-]+)(?:\/(\d+))?/),gm=location.hash.match(/^#\/g\/([\w-]+)/);if(m){qEl.value='';topic(m[1],m[2]?+m[2]-1:0)}else if(gm){qEl.value='';groupPage(gm[1])}else{home();window.scrollTo(0,0)}}
 window.addEventListener('hashchange',route);
 qEl.addEventListener('input',function(){search(qEl.value)});
 
