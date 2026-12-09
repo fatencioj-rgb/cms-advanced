@@ -243,7 +243,7 @@ function renderEdit(){
     h+='</div>'+gapHTML(i+1)});
   if(!E.chunks.length)h+='<p class="soon">This block is empty. Use “+ Add here”.</p>';
   h+='<input type="file" id="edFile" accept="image/*" multiple hidden>';
-  box.innerHTML=h;fixLocalImgs(box);edSt();
+  box.innerHTML=h;fixLocalImgs(box);edSt();applyHL();
   if(E.open!=null){var ta=box.querySelector('.ck-ta');if(ta){ta.value=E.chunks[E.open];ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}}
 function edInsert(idx,arr,open){E.chunks.splice.apply(E.chunks,[idx,0].concat(arr));E.open=open==null?null:open;edCommit();renderEdit()}
 function edPhotos(files,idx,side){
@@ -289,6 +289,81 @@ function startEdit(id,bi,rawBody,ov){
 function finishEdit(y){var id=E.topic,bi=E.bi;E=null;document.body.classList.remove('editing');topic(id,bi);if(y!=null)window.scrollTo(0,y)}
 
 
+/* ---- highlighter: four colours with a fixed meaning, saved as annotations (quote + position) ----
+   Stored as JSON text in S.n['<topic>:<block>:hl'], synced like My own additions. Works on researched and on my own text. */
+var HLC={y:'Key point',g:'I know it',b:'Review',r:'Exam trap'},HLCTX=null,HLPEND=null,hlWatch=null;
+var HLKEY='<span class="hlkey"><span>Select text to highlight:</span>'+['y','g','b','r'].map(function(c){return '<span><i class="hld hl-'+c+'"></i>'+HLC[c]+'</span>'}).join('')+'</span>';
+var HLSKIP='textarea,script,style,.myed,.editbar,.ck-tools,.gap,.rt-bar,.hlbub,[contenteditable="true"]';
+function hlCtx(id,nb,bi){return nb?{key:id+':'+(bi+1)+':hl',sel:'.blk'}:{key:id+':hl',sel:'.notes-body'}}
+function getHL(){if(!HLCTX)return [];try{var x=JSON.parse(S.n[HLCTX.key]||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function setHL(x){S.n[HLCTX.key]=x.length?JSON.stringify(x):'';S.d[HLCTX.key]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)}
+function hlRoot(){return HLCTX&&document.querySelector(HLCTX.sel)}
+function hlNodes(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),r=[],n;
+  while((n=w.nextNode())){var p=n.parentNode;if(!n.nodeValue||(p.closest&&p.closest(HLSKIP)))continue;
+    if(/^\s*$/.test(n.nodeValue)&&/^(UL|OL|TABLE|TBODY|THEAD|TR)$/.test(p.nodeName))continue;r.push(n)}return r}
+function hlText(root){return hlNodes(root).map(function(n){return n.nodeValue}).join('')}
+function hlLocate(T,x){
+  if(x.s!=null&&T.substr(x.s,x.q.length)===x.q)return x.s;
+  var i=-1,first=-1;
+  while((i=T.indexOf(x.q,i+1))>-1){if(first<0)first=i;
+    var okp=!x.p||T.slice(Math.max(0,i-6),i)===x.p.slice(-6),oks=!x.x||T.substr(i+x.q.length,6)===x.x.slice(0,6);
+    if(okp&&oks)return i}
+  return first}
+function hlUnwrap(root){var ms=root.querySelectorAll('mark.hl');for(var i=0;i<ms.length;i++){var m=ms[i],p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m)}root.normalize()}
+function hlWrap(root,start,end,c,idx){
+  var nodes=hlNodes(root),pos=0;
+  for(var k=0;k<nodes.length;k++){var n=nodes[k],len=n.nodeValue.length,ns=Math.max(start,pos)-pos,ne=Math.min(end,pos+len)-pos;pos+=len;
+    if(ne<=ns)continue;
+    var mid=ns>0?n.splitText(ns):n;if(ne-ns<mid.nodeValue.length)mid.splitText(ne-ns);
+    var mk=document.createElement('mark');mk.className='hl hl-'+c;mk.setAttribute('data-i',idx);mk.title=HLC[c];
+    mid.parentNode.insertBefore(mk,mid);mk.appendChild(mid)}}
+function applyHL(){
+  var root=hlRoot();if(!root)return;hlUnwrap(root);
+  var list=getHL();if(!list.length)return;var T=hlText(root);
+  list.forEach(function(x,i){var s=hlLocate(T,x);if(s<0)return;hlWrap(root,s,s+x.q.length,x.c,i)})}
+function hlRefresh(){var sl=window.getSelection();if(HLCTX&&!(sl&&!sl.isCollapsed))applyHL()}
+function hlSel(){
+  var sel=window.getSelection();if(!HLCTX||!sel||sel.isCollapsed||!sel.rangeCount)return null;
+  var r=sel.getRangeAt(0),root=hlRoot();if(!root||!root.contains(r.commonAncestorContainer))return null;
+  var ce=r.commonAncestorContainer;ce=ce.nodeType===1?ce:ce.parentNode;if(ce.closest&&ce.closest(HLSKIP))return null;
+  var T='',s=-1,e=-1;
+  hlNodes(root).forEach(function(n){var len=n.nodeValue.length,a=-1,b=-1;
+    if(n===r.startContainer&&n===r.endContainer){a=r.startOffset;b=r.endOffset}
+    else if(n===r.startContainer){a=r.startOffset;b=len}
+    else if(n===r.endContainer){a=0;b=r.endOffset}
+    else if(r.intersectsNode(n)){a=0;b=len}
+    if(a>=0&&b>a){if(s<0)s=T.length+a;e=T.length+b}
+    T+=n.nodeValue});
+  if(s<0||e<=s)return null;
+  var q=T.slice(s,e),lead=q.length-q.replace(/^\s+/,'').length;s+=lead;q=q.trim();e=s+q.length;
+  if(q.length<2)return null;
+  return {s:s,e:e,q:q,p:T.slice(Math.max(0,s-24),s),x:T.slice(e,e+24),rect:r.getBoundingClientRect()}}
+var hb=document.createElement('div');hb.className='hlbub';hb.hidden=true;
+hb.innerHTML=['y','g','b','r'].map(function(c){return '<button type="button" class="hlb hl-'+c+'" data-c="'+c+'" title="'+HLC[c]+'" aria-label="'+HLC[c]+'"></button>'}).join('')+'<button type="button" class="hlx" data-x="1" title="Remove highlight" aria-label="Remove highlight">✕</button>';
+document.body.appendChild(hb);
+function hlHide(){hb.hidden=true;HLPEND=null}
+function hlShow(rect){
+  hb.hidden=false;var w=hb.offsetWidth||190,coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  var top=coarse?rect.bottom+14:rect.top-50;if(top<8)top=rect.bottom+12;if(top>innerHeight-60)top=innerHeight-60;
+  hb.style.left=Math.min(Math.max(8,rect.left+rect.width/2-w/2),innerWidth-w-8)+'px';hb.style.top=top+'px'}
+function hlApply(c){
+  if(!HLPEND||!HLCTX)return;var root=hlRoot();if(!root)return;var list=getHL(),T=hlText(root);
+  if(HLPEND.idx!=null){if(!list[HLPEND.idx])return;if(c)list[HLPEND.idx].c=c;else list.splice(HLPEND.idx,1)}
+  else{var q=HLPEND.sel;list=list.filter(function(x){var s=hlLocate(T,x);return s<0||s+x.q.length<=q.s||s>=q.e});
+    if(c)list.push({c:c,q:q.q,p:q.p,x:q.x,s:q.s})}
+  setHL(list);applyHL();hlHide();var sl=window.getSelection();if(sl)sl.removeAllRanges()}
+hb.addEventListener('pointerdown',function(e){e.preventDefault()});
+hb.addEventListener('mousedown',function(e){e.preventDefault()});
+hb.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.getAttribute('data-c'))hlApply(b.getAttribute('data-c'));else hlApply(null)});
+document.addEventListener('selectionchange',function(){clearTimeout(hlWatch);hlWatch=setTimeout(function(){
+  if(!HLCTX)return;var info=hlSel();
+  if(info){HLPEND={sel:info};hlShow(info.rect)}else if(!HLPEND||HLPEND.idx==null)hlHide()},200)});
+document.addEventListener('pointerdown',function(e){if(hb.hidden||hb.contains(e.target))return;if(e.target.closest&&e.target.closest('mark.hl'))return;hlHide()});
+document.addEventListener('click',function(e){
+  var m=e.target.closest&&e.target.closest('mark.hl');if(!m||!HLCTX)return;
+  var sl=window.getSelection();if(sl&&!sl.isCollapsed)return;
+  HLPEND={idx:+m.getAttribute('data-i')};hlShow(m.getBoundingClientRect())});
+
 function topic(id,bi){E=null;document.body.classList.remove('editing');
   var t=topicById(id); if(!t){location.hash='#/';return}
   renderNav(t.group,t.id);
@@ -309,7 +384,7 @@ function topic(id,bi){E=null;document.body.classList.remove('editing');
     h+='<div class="tlayout"><aside class="tside">'+sideHTML(id,sp,bi,items)+'</aside><div class="tmain">';
     h+='<select class="blksel" id="blkSel" aria-label="Block">'+sp.blocks.map(function(b,i){return '<option value="'+(i+1)+'"'+(i===bi?' selected':'')+'>'+esc(b.title)+'</option>'}).join('')+'</select>';
     h+='<div class="lvbar"><div class="lvsw" role="group" aria-label="Level filter"><button type="button" data-lv="all">All levels</button><button type="button" data-lv="A">Advanced only</button></div>'+
-       '<span class="lvkey">'+chip('I')+'Introductory '+chip('C')+'Certified '+chip('A')+'Advanced</span><button type="button" class="edbtn" id="edBtn">✎ Edit this block</button></div>';
+       '<span class="lvkey">'+chip('I')+'Introductory '+chip('C')+'Certified '+chip('A')+'Advanced</span><button type="button" class="edbtn" id="edBtn">✎ Edit this block</button>'+HLKEY+'</div>';
     if(sec.hidden)h+='<div class="foldnote"><span>Foundation hidden: '+sec.hidden+' section'+(sec.hidden>1?'s':'')+' you should already know.</span><button type="button" id="showAll">Show all levels</button></div>';
     if(sp.pre.length)h+='<details class="howto"><summary>How to read this page</summary>'+sp.pre.map(block).join('')+'</details>';
     if(ov)h+='<div class="foldnote mineon"><span>This is my edited version of the block.</span></div>';
@@ -345,6 +420,7 @@ function topic(id,bi){E=null;document.body.classList.remove('editing');
   bindNotes(id);
   bindEditors();
   renderImages(id);
+  HLCTX=hlCtx(id,nb,bi);applyHL();
 }
 
 function search(q){
@@ -481,7 +557,7 @@ function applyRemote(data){Object.keys(data).forEach(function(k){if(!S.d[k])S.n[
 /* read: with GitHub connected use the API (always fresh); otherwise the published copy (read only, may lag a minute) */
 function pullNotes(){
   var p=GH?getNotesFile().then(function(f){return f.data}):fetch(NF+'?'+Date.now()).then(function(r){return r.ok?r.json():{}});
-  return p.then(function(d){applyRemote(d||{});noteErr='';refreshEditors()},function(e){noteErr=e.message||'offline'})}
+  return p.then(function(d){applyRemote(d||{});noteErr='';refreshEditors();hlRefresh()},function(e){noteErr=e.message||'offline'})}
 function pushNotes(again){
   if(!GH||!Object.keys(S.d).length)return Promise.resolve();
   if(notePush)return notePush;
