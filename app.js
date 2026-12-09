@@ -118,7 +118,11 @@ function card(t){
 
 function home(){document.body.classList.remove('adv-only');renderNav(null,null);
   /* the index (portada) lives in home.js; it receives what it needs here */
-  var api={app:app,S:S,TOPICS:TOPICS,GROUPS:GROUPS,topicById:topicById,hasNotes:hasNotes,gcOf:gcOf,esc:esc,splitBlocks:splitBlocks};
+  var api={app:app,S:S,TOPICS:TOPICS,GROUPS:GROUPS,topicById:topicById,hasNotes:hasNotes,gcOf:gcOf,esc:esc,splitBlocks:splitBlocks,
+    /* own data that syncs with GitHub like My own additions: use keys that start with 'home:' (text only; store JSON as a string) */
+    getNote:function(k){return S.n[k]||''},
+    setNote:function(k,v){S.n[k]=v;S.d[k]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)},
+    pull:function(){return pullNotes()}};
   if(window.StudyHubHome)window.StudyHubHome(api);else app.innerHTML='<p class="soon">Loading…</p>';
 }
 /* ---- long topics: blocks (## headings), levels and my own editable notes ---- */
