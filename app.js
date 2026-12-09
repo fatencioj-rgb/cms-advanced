@@ -11,7 +11,9 @@ var tm;function save(){clearTimeout(tm);tm=setTimeout(function(){try{localStorag
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 /* inline: **bold** and *italic* */
-function inl(s){return esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}
+var TKRE=/\{\{((?:[a-z]+(?:=[a-z]+)?)(?:,[a-z]+(?:=[a-z]+)?)*):([\s\S]*?)\}\}/g;
+function tokSpan(at,t){var o='';at.split(',').forEach(function(x){var kv=x.split('=');if(kv[0]==='u')o+=' data-u="1"';else if(/^[fsc]$/.test(kv[0])&&kv[1])o+=' data-'+kv[0]+'="'+kv[1]+'"'});return '<span class="tk"'+o+'>'+t+'</span>'}
+function inl(s){return esc(s).replace(TKRE,function(_,at,t){return tokSpan(at,t)}).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}
 function groupOf(id){return GROUPS.filter(function(g){return g.id===id})[0]}
 function topicById(id){return TOPICS.filter(function(t){return t.id===id})[0]}
 function num(n){return n<10?'0'+n:''+n}
@@ -48,7 +50,7 @@ function block(b){
   return '';
 }
 function flat(v){return typeof v==='string'?v:Array.isArray(v)?v.map(flat).join(' '):(v&&typeof v==='object')?Object.keys(v).map(function(k){return k==='lvl'||k==='img'?'':flat(v[k])}).join(' '):''}
-function blockText(b){return flat(b).replace(/\*+/g,'').replace(/\s+/g,' ').trim()}
+function blockText(b){return flat(b).replace(/\{\{[a-z=,]+:/g,'').replace(/\}\}/g,'').replace(/\*+/g,'').replace(/\s+/g,' ').trim()}
 
 /* ---- Markdown notes: notes/<topic id>.md  ->  blocks ----
    Supported: ## / ### headings, paragraphs, - lists (one nested level), 1. lists, | tables |,
@@ -70,8 +72,8 @@ function parseMd(src){
     if(/^>/.test(l)){
       var q=[];while(i<L.length&&/^>/.test(L[i])){q.push(L[i].replace(/^>\s?/,''));i++}
       var paras=[],cur=[];q.forEach(function(x){if(x.trim())cur.push(x.trim());else if(cur.length){paras.push(cur.join(' '));cur=[]}});if(cur.length)paras.push(cur.join(' '));
-      var first=paras[0]||'',k=first.match(/^\**\s*(KEEP IN MIND|BY THE WAY|EXAM TRAP)\s*:?\s*\**\s*:?\s*/i);
-      if(k){var key=k[1].toUpperCase(),txt=[first.slice(k[0].length)].concat(paras.slice(1)).filter(Boolean).join(' ');
+      var first=paras[0]||'',k=first.match(/^(?:\*\*\s*(KEEP IN MIND|BY THE WAY|EXAM TRAP)\s*:?\s*\*\*\s*:?|(KEEP IN MIND|BY THE WAY|EXAM TRAP)\s*:)\s*/i);
+      if(k){var key=(k[1]||k[2]).toUpperCase(),txt=[first.slice(k[0].length)].concat(paras.slice(1)).filter(Boolean).join(' ');
         out.push(key==='KEEP IN MIND'?{note:txt}:key==='BY THE WAY'?{btw:txt}:{trap:txt})}
       else out.push({quote:paras});
       continue}
@@ -229,6 +231,75 @@ function edCommit(){if(!E)return;var k=E.key,b=E.key+'base';
   S.n[k]=E.chunks.join('\n\n');S.n[b]=E.baseHash;S.d[k]=1;S.d[b]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500);edSt()}
 function edSt(){var el=document.getElementById('edSt');if(!el||!E)return;
   el.textContent=!GH?'Saved on this device only. Connect GitHub in the “⋯” menu to sync with your other devices.':(noteErr&&S.d[E.key]?'Saved on this device. Not synced yet ('+noteErr+').':(S.d[E.key]?'Saving…':'Saved.'))}
+/* ---- rich text for pieces: fonts, sizes, colours, bold/italic/underline, lists.
+   Saved as Markdown plus {{f=hand,s=l,c=accent,u:text}} for font, size, colour and underline. ---- */
+var RTSEL=null;
+var RTBAR='<div class="rt-bar">'+
+ '<select class="rt-sel" data-k="f" aria-label="Font"><option value="">Font</option><option value="sans">Text</option><option value="mono">Titles</option><option value="serif">Definitions</option><option value="hand">Handwriting</option></select>'+
+ '<select class="rt-sel" data-k="s" aria-label="Size"><option value="">Size</option><option value="s">S</option><option value="m">M</option><option value="l">L</option><option value="xl">XL</option></select>'+
+ '<button type="button" data-a="rt-cmd" data-cmd="bold" title="Bold"><b>B</b></button><button type="button" data-a="rt-cmd" data-cmd="italic" title="Italic"><i>I</i></button><button type="button" data-a="rt-cmd" data-cmd="underline" title="Underline"><u>U</u></button>'+
+ '<span class="rt-cols">'+[['ink','#1B1F24','Text colour'],['accent','#2F4858','Slate'],['muted','#55606B','Grey'],['clay','#A3573A','Clay']].map(function(c){return '<button type="button" class="rtc" data-a="rt-col" data-c="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+'</span>'+
+ '<button type="button" data-a="rt-cmd" data-cmd="insertUnorderedList" title="Bullets">• List</button><button type="button" data-a="rt-cmd" data-cmd="insertOrderedList" title="Numbers">1. List</button>'+
+ '<button type="button" data-a="rt-md" class="rt-md" title="Edit as Markdown text">Markdown</button></div>';
+function rtParse(md){
+  var bl=parseMd(md);if(bl.length!==1)return null;var b=bl[0];
+  if(b.p!=null)return '<div>'+inl(b.p)+'</div>';
+  if(b.list||b.ol){var items=b.ol||b.list;
+    return '<'+(b.ol?'ol':'ul')+'>'+items.map(function(x){return '<li>'+inl(x.t)+(x.sub&&x.sub.length?'<ul>'+x.sub.map(function(y){return '<li>'+inl(y.t)+'</li>'}).join('')+'</ul>':'')+'</li>'}).join('')+'</'+(b.ol?'ol':'ul')+'>'}
+  return null}
+function rtRuns(node,st,out){
+  [].forEach.call(node.childNodes,function(n){
+    if(n.nodeType===3){if(n.nodeValue)out.push({t:n.nodeValue,st:st});return}
+    if(n.nodeType!==1)return;var tg=n.nodeName,s2=Object.assign({},st);
+    if(tg==='BR'){out.push({t:' ',st:st});return}
+    if(tg==='B'||tg==='STRONG')s2.b=1;else if(tg==='I'||tg==='EM')s2.i=1;else if(tg==='U')s2.u=1;
+    else if(tg==='A'&&n.getAttribute('href'))s2.a=n.getAttribute('href');
+    else if(tg==='SPAN'||tg==='FONT'){
+      if(n.getAttribute('data-f'))s2.f=n.getAttribute('data-f');if(n.getAttribute('data-s'))s2.s=n.getAttribute('data-s');if(n.getAttribute('data-c'))s2.c=n.getAttribute('data-c');if(n.hasAttribute('data-u'))s2.u=1;
+      var fw=n.style&&n.style.fontWeight;if(fw==='bold'||+fw>=600)s2.b=1;if(n.style&&n.style.fontStyle==='italic')s2.i=1;
+      if(n.style&&/underline/.test(n.style.textDecorationLine||n.style.textDecoration||''))s2.u=1}
+    if(tg==='UL'||tg==='OL')return;
+    rtRuns(n,s2,out)})}
+function runsMd(runs){
+  var m=[];runs.forEach(function(r){var k=JSON.stringify(r.st),l=m[m.length-1];if(l&&l.k===k)l.t+=r.t;else m.push({k:k,t:r.t,st:r.st})});
+  return m.map(function(r){var t=r.t.replace(/\u00a0/g,' ');if(!t.trim())return t;var st=r.st,lead=t.match(/^\s*/)[0],trail=t.match(/\s*$/)[0],core=t.trim(),at=[];
+    if(st.f&&st.f!=='sans')at.push('f='+st.f);if(st.s&&st.s!=='m')at.push('s='+st.s);if(st.c&&st.c!=='ink')at.push('c='+st.c);if(st.u)at.push('u');
+    if(st.a)core='['+core+']('+st.a+')';
+    if(at.length)core='{{'+at.join(',')+':'+core+'}}';
+    if(st.i)core='*'+core+'*';if(st.b)core='**'+core+'**';
+    return lead+core+trail}).join('')}
+function rtList(list,depth){
+  var lines=[],ordered=list.nodeName==='OL',k=0;
+  [].forEach.call(list.childNodes,function(li){if(li.nodeName!=='LI')return;k++;var o=[],subs=[];
+    [].forEach.call(li.childNodes,function(c){if(c.nodeName==='UL'||c.nodeName==='OL')subs.push(c);else rtRuns({childNodes:[c]},{},o)});
+    var t=runsMd(o).trim();if(t)lines.push(new Array(depth*2+1).join(' ')+(ordered?k+'. ':'- ')+t);
+    subs.forEach(function(s){if(depth<1)lines.push(rtList(s,depth+1))})});
+  return lines.join('\n')}
+function rtMd(root){
+  var chunks=[],cur=[];
+  function flush(){var t=runsMd(cur).trim();cur=[];if(t)chunks.push(t)}
+  [].forEach.call(root.childNodes,function(n){var tg=n.nodeName;
+    if(tg==='UL'||tg==='OL'){flush();var l=rtList(n,0);if(l)chunks.push(l)}
+    else if(tg==='DIV'||tg==='P'){flush();var o=[];rtRuns(n,{},o);var t=runsMd(o).trim();if(t)chunks.push(t)}
+    else rtRuns({childNodes:[n]},{},cur)});
+  flush();return chunks}
+function rtTok(rt,kind,val){
+  var sel=window.getSelection();if(!sel.rangeCount)return;var r=sel.getRangeAt(0);
+  if(r.collapsed||!rt.contains(r.commonAncestorContainer))return;
+  var w=document.createTreeWalker(rt,NodeFilter.SHOW_TEXT,null),nodes=[],n;while((n=w.nextNode()))if(r.intersectsNode(n))nodes.push(n);
+  var first=null,last=null,sc=r.startContainer,so=r.startOffset,ec=r.endContainer,eo=r.endOffset;
+  nodes.forEach(function(t){var a0=t===sc?so:0,b0=t===ec?eo:t.nodeValue.length;if(b0<=a0)return;
+    var mid=a0>0?t.splitText(a0):t;if(b0-a0<mid.nodeValue.length)mid.splitText(b0-a0);
+    var p=mid.parentNode,sp;
+    if(p!==rt&&p.nodeName==='SPAN'&&p.classList.contains('tk')&&p.childNodes.length===1)sp=p;
+    else{sp=document.createElement('span');sp.className='tk';p.insertBefore(sp,mid);sp.appendChild(mid)}
+    sp.setAttribute('data-'+kind,val);if(!first)first=sp;last=sp});
+  if(first){var nr=document.createRange();nr.setStartBefore(first);nr.setEndAfter(last);sel.removeAllRanges();sel.addRange(nr);RTSEL=nr.cloneRange()}}
+function rtRestore(ck){var rt=ck&&ck.querySelector('.rt');if(!rt)return null;rt.focus();if(RTSEL){var s=window.getSelection();s.removeAllRanges();s.addRange(RTSEL)}return rt}
+function rtFocus(rt){rt.focus();var r=document.createRange();r.selectNodeContents(rt);if(rt.textContent!=='Write here.')r.collapse(false);var s=window.getSelection();s.removeAllRanges();s.addRange(r);RTSEL=r.cloneRange()}
+document.addEventListener('selectionchange',function(){if(!E)return;var rt=document.querySelector('#editzone .rt');if(!rt)return;var s=window.getSelection();
+  if(s.rangeCount&&rt.contains(s.getRangeAt(0).commonAncestorContainer))RTSEL=s.getRangeAt(0).cloneRange()});
+
 function renderEdit(){
   var box=document.getElementById('editzone');if(!box||!E)return;
   var h='<div class="editbar"><b>Editing this block</b><span class="fine">Drag the ⠿ handle to move a piece, or use ↑ ↓. Drop photos between pieces. It saves by itself.</span><span class="eb-r"><button type="button" id="edRevert" data-a="revert">Revert to original</button><button type="button" class="primary" data-a="done">Done</button></span></div><p class="fine" id="edSt"></p>';
@@ -238,13 +309,15 @@ function renderEdit(){
     h+='<div class="ck" data-i="'+i+'"><div class="ck-tools"><span class="grab" draggable="true" title="Drag to move">⠿</span>'+
        '<button type="button" data-a="up" title="Move up">↑</button><button type="button" data-a="down" title="Move down">↓</button>'+
        '<button type="button" data-a="edit">Edit</button>'+(single?'<button type="button" data-a="side">Beside text</button>':'')+'<button type="button" data-a="del" class="del">Delete</button></div>';
-    if(E.open===i)h+='<textarea class="ck-ta" rows="'+Math.max(3,Math.min(14,c.split('\n').length+1))+'" spellcheck="true"></textarea><div class="ck-actions"><button type="button" class="primary" data-a="save">Save</button><button type="button" data-a="cancel">Cancel</button></div>';
+    var rtH=(E.open===i&&E.mdMode!==i)?rtParse(c):null;
+    if(E.open===i&&rtH!==null)h+=RTBAR+'<div class="rt notes-body" contenteditable="true" spellcheck="true">'+rtH+'</div><div class="ck-actions"><button type="button" class="primary" data-a="save">Save</button><button type="button" data-a="cancel">Cancel</button></div>';
+    else if(E.open===i)h+='<textarea class="ck-ta" rows="'+Math.max(3,Math.min(14,c.split('\n').length+1))+'" spellcheck="true"></textarea><div class="ck-actions"><button type="button" class="primary" data-a="save">Save</button><button type="button" data-a="cancel">Cancel</button></div>';
     else h+='<div class="ck-body notes-body">'+chunkHTML(c)+'</div>';
     h+='</div>'+gapHTML(i+1)});
   if(!E.chunks.length)h+='<p class="soon">This block is empty. Use “+ Add here”.</p>';
   h+='<input type="file" id="edFile" accept="image/*" multiple hidden>';
   box.innerHTML=h;fixLocalImgs(box);edSt();applyHL();
-  if(E.open!=null){var ta=box.querySelector('.ck-ta');if(ta){ta.value=E.chunks[E.open];ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}}
+  if(E.open!=null){var ta=box.querySelector('.ck-ta');if(ta){ta.value=E.chunks[E.open];ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}var rtn=box.querySelector('.rt');if(rtn){try{document.execCommand('styleWithCSS',false,false)}catch(x){}rtFocus(rtn)}}}
 function edInsert(idx,arr,open){E.chunks.splice.apply(E.chunks,[idx,0].concat(arr));E.open=open==null?null:open;edCommit();renderEdit()}
 function edPhotos(files,idx,side){
   addFiles(E.topic,files).then(function(ids){if(!E||!ids.length)return;
@@ -262,17 +335,24 @@ function startEdit(id,bi,rawBody,ov){
     if(a==='add'){var g=+b.closest('.gap').dataset.g,k=b.dataset.k;
       if(k==='photo'||k==='photoside'){E.pendIdx=g;E.pendSide=k==='photoside';document.getElementById('edFile').click();return}
       edInsert(g,[NEW_TPL[k]],g);return}
+    if(a==='rt-cmd'){var r1=rtRestore(ck);if(r1){document.execCommand(b.getAttribute('data-cmd'))}return}
+    if(a==='rt-col'){var r2=rtRestore(ck);if(r2)rtTok(r2,'c',b.getAttribute('data-c'));return}
+    if(a==='rt-md'){var r3=ck.querySelector('.rt');if(r3){E.chunks[i]=rtMd(r3).join('\n\n');E.mdMode=i;renderEdit()}return}
     if(a==='up')edMove(i,i-1);
     else if(a==='down')edMove(i,i+2);
-    else if(a==='edit'){E.open=i;renderEdit()}
-    else if(a==='cancel'){E.open=null;renderEdit()}
-    else if(a==='save'){var v=ck.querySelector('.ck-ta').value.trim();var parts=chunksOf(v);E.chunks.splice.apply(E.chunks,[i,1].concat(parts));E.open=null;edCommit();renderEdit()}
+    else if(a==='edit'){E.open=i;E.mdMode=null;renderEdit()}
+    else if(a==='cancel'){E.open=null;E.mdMode=null;renderEdit()}
+    else if(a==='save'){var rtn2=ck.querySelector('.rt'),v=rtn2?rtMd(rtn2).join('\n\n'):ck.querySelector('.ck-ta').value.trim();var parts=chunksOf(v);E.chunks.splice.apply(E.chunks,[i,1].concat(parts));E.open=null;E.mdMode=null;edCommit();renderEdit()}
     else if(a==='del'){if(confirm('Delete this piece?')){E.chunks.splice(i,1);E.open=null;edCommit();renderEdit()}}
     else if(a==='side'){var c=E.chunks[i],m2=c.match(/^(!\[[^\]]*\]\(\S+?\))(?:\{(right|left)\})?$/);
       var nx={'':'{right}',right:'{left}',left:''}[m2[2]||''];E.chunks[i]=m2[1]+nx;edCommit();renderEdit()}
     else if(a==='revert'){if(confirm('Remove my changes to this block and go back to the researched version?')){S.n[E.key]='';S.n[E.key+'base']='';S.d[E.key]=1;S.d[E.key+'base']=1;save();clearTimeout(noteTimer);pushNotes();finishEdit(y)}}
     else if(a==='done')finishEdit(y)};
-  box.onchange=function(e){if(E&&e.target&&e.target.id==='edFile'){edPhotos(e.target.files,E.pendIdx,E.pendSide);e.target.value=''}};
+  box.onchange=function(e){if(!E||!e.target)return;
+    if(e.target.id==='edFile'){edPhotos(e.target.files,E.pendIdx,E.pendSide);e.target.value='';return}
+    if(e.target.classList&&e.target.classList.contains('rt-sel')){var ck2=e.target.closest('.ck'),rt2=rtRestore(ck2),v2=e.target.value;if(rt2&&v2)rtTok(rt2,e.target.getAttribute('data-k'),v2);e.target.value=''}};
+  box.onpointerdown=function(e){if(e.target.closest&&e.target.closest('.rt-bar button'))e.preventDefault()};
+  box.onpaste=function(e){var t=e.target.closest&&e.target.closest('.rt');if(!t)return;var cd=e.clipboardData;if(cd&&cd.files&&cd.files.length)return;e.preventDefault();document.execCommand('insertText',false,cd?cd.getData('text/plain'):'')};
   /* drag and drop: pieces by their handle, photos from the computer */
   var tgt=function(e){var el=e.target.closest&&e.target.closest('.ck,.gap');if(!el)return -1;
     if(el.classList.contains('gap'))return +el.dataset.g;var r=el.getBoundingClientRect(),i=+el.dataset.i;return e.clientY>r.top+r.height/2?i+1:i};

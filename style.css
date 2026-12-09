@@ -72,9 +72,9 @@ details.found .ul{color:var(--muted)}
 .notes-body p{margin:8px 0}
 .soon{color:var(--muted);font-style:italic}
 .callout{margin:14px 0;padding:12px 16px;border-radius:10px;border-left:4px solid var(--accent);background:var(--surface-2)}
-.callout b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.callout>b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 .callout p{margin:4px 0 0}
-.callout.btw{border-left-color:#b08a2e}.callout.btw b{color:#9a751c}
+.callout.btw{border-left-color:#b08a2e}.callout.btw>b{color:#9a751c}
 
 .tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -146,7 +146,7 @@ textarea.notes:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(i
 .notes-body ol.ul{padding-left:24px}
 .notes-body .ul .ul{margin:2px 0 4px}
 .notes-body blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--line);color:var(--muted)}
-.callout.trap{border-left-color:#c0392b}.callout.trap b{color:#c0392b}
+.callout.trap{border-left-color:#c0392b}.callout.trap>b{color:#c0392b}
 
 
 /* ---- study layout: block index, level chips, level filter, editable notes ---- */
@@ -190,7 +190,7 @@ body.adv-only .sec.lvF.has-a li:not(.lvA){display:none}
 .sec.recap{background:color-mix(in srgb,var(--adv) 8%,var(--surface));border-left:5px solid var(--adv);border-radius:10px;padding:10px 16px 12px;margin-top:22px}
 .sec.recap .sh{margin-top:6px;color:var(--adv)}
 .sec.recap .callout{background:transparent;border:0;padding:0;margin:2px 0 0}
-.sec.recap .callout b{display:none}
+.sec.recap .callout>b{display:none}
 .ul li.lvA .chip{margin-right:6px}
 .fig.side{float:right;width:min(42%,440px);margin:4px 0 14px 24px}
 .fig.side.left{float:left;margin:4px 24px 14px 0}
@@ -302,9 +302,9 @@ body{color:var(--ink)}
 .notes-body h5{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* call-outs */
 .callout{background:var(--surface-2);border-left:4px solid var(--accent)}
-.callout b{color:var(--accent)}
-.callout.btw{background:#FFFBE6;border-left-color:#C9A227}.callout.btw b{color:#8A6D0B}
-.callout.trap{background:#FFF1F5;border-left-color:#E07A98}.callout.trap b{color:#B03A5C}
+.callout>b{color:var(--accent)}
+.callout.btw{background:#FFFBE6;border-left-color:#C9A227}.callout.btw>b{color:#8A6D0B}
+.callout.trap{background:#FFF1F5;border-left-color:#E07A98}.callout.trap>b{color:#B03A5C}
 /* chips and level controls */
 .chip.cA{background:var(--adv);color:#fff}
 .lvsw button.on{background:var(--accent);color:#fff}
@@ -347,3 +347,21 @@ main,main:has(.tlayout){max-width:var(--w);padding:36px 24px 90px}
 .hlkey{display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);width:100%;margin-top:4px}
 .hld{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:5px;border:1px solid rgba(0,0,0,.15);vertical-align:-1px}
 @media (max-width:900px){.hlkey{display:none}}
+
+
+/* ---- rich text in edit mode and formatted spans in the notes ---- */
+.tk[data-f=sans]{font-family:var(--sans)}.tk[data-f=mono]{font-family:var(--mono);font-size:.94em}.tk[data-f=serif]{font-family:var(--serif)}
+.tk[data-f=hand]{font-family:var(--hand);font-size:1.25em;line-height:1}
+.tk[data-s=s]{font-size:.86em}.tk[data-s=m]{font-size:1em}.tk[data-s=l]{font-size:1.28em;line-height:1.3}.tk[data-s=xl]{font-size:1.7em;line-height:1.25}
+.tk[data-c=ink]{color:var(--ink)}.tk[data-c=accent]{color:var(--accent)}.tk[data-c=muted]{color:var(--muted)}.tk[data-c=clay]{color:var(--adv)}
+.tk[data-u]{text-decoration:underline;text-underline-offset:3px}
+.rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.rt-bar select,.rt-bar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.rt-bar button:hover,.rt-bar select:hover{border-color:var(--accent)}
+.rt-cols{display:inline-flex;gap:5px;align-items:center;margin:0 4px}
+.rt-bar .rtc{width:20px;height:20px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.18)}
+.rt-bar .rt-md{margin-left:auto;color:var(--muted)}
+.rt{min-height:64px;border:1px solid var(--accent);border-radius:10px;padding:10px 12px;background:#fff;outline:0;font:15.5px/1.7 var(--sans);color:var(--ink)}
+.rt:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.rt ul,.rt ol{margin:4px 0;padding-left:22px}
+.rt div{margin:2px 0}
