@@ -1,3 +1,3 @@
 {
- "bordeaux:canvas": "<div><span class=\"f-sans\"><span class=\"f-serif\"><span class=\"f-hand\"><span class=\"f-mono\"><span class=\"f-sans\"><span class=\"s-s\">Fiorella</span></span></span></span></span></span></div><p><br></p>"
+ "bordeaux:canvas": "<div><span class=\"f-sans\"><span class=\"f-serif\"><span class=\"f-hand\"><span class=\"f-mono\"><span class=\"f-sans\"><span class=\"s-s\">Fiorella</span></span></span></span></span></span></div><div class=\"ccols\"><div class=\"ccol\"><h3>Title</h3><p>Write here.</p></div><div class=\"ccol\"><h3>Title</h3><p>Write here.</p></div></div><p><br></p>"
 }
