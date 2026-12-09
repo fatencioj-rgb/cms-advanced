@@ -956,9 +956,27 @@ function search(q){
   document.getElementById('clr').onclick=function(e){e.preventDefault();qEl.value='';location.hash='#/';route()};
 }
 
+/* group page: cards like Petrus > Food. Cover picture chosen by Fiorella (S.n['<topic>:cover'] = image path). */
 function groupPage(id){var g=groupOf(id);if(!g){location.hash='#/';return}
   document.body.classList.remove('adv-only');renderNav(id,null);
-  app.innerHTML='<section class="group" style="--h:'+g.hue+';--gc:'+gcOf(id)+'"><div class="group-head"><h2>'+esc(g.name)+'</h2><p>'+esc(g.blurb)+'</p></div><div class="grid">'+TOPICS.filter(function(t){return t.group===id}).map(card).join('')+'</div></section>';window.scrollTo(0,0)}
+  var list=TOPICS.filter(function(t){return t.group===id});
+  app.innerHTML='<section class="gp"><div class="gp-k"><i style="background:'+dotOf(id)+'"></i>Group</div><h1 class="gp-h">'+esc(g.name)+'</h1>'+(g.blurb?'<p class="gp-sub">'+esc(g.blurb)+'</p>':'')+
+    '<div class="gp-grid">'+list.map(function(t){var cv=S.n[t.id+':cover']||'';
+      return '<article class="rc" data-id="'+t.id+'"><a class="rc-a" href="#/t/'+t.id+'" aria-label="Open '+esc(t.name)+'"></a>'+
+        '<div class="rc-m'+(cv?'':' empty')+'">'+(cv?'<img alt="" data-src="'+esc(cv)+'">':'')+'<span class="rc-sec">Section '+num(t.n)+'</span>'+
+        '<button type="button" class="rc-cv" data-id="'+t.id+'" aria-haspopup="true">'+(cv?'Change cover':'Set cover')+'</button></div>'+
+        '<div class="rc-b"><h2>'+esc(t.name)+'</h2></div></article>'}).join('')+'</div>'+
+    '<div class="rc-pop" id="rcPop" hidden><label class="rc-pick">Choose a picture<input type="file" id="rcFile" accept="image/*,application/pdf,.pdf" hidden></label><label class="rc-priv"><input type="checkbox" id="rcPriv"> keep it on this device only</label><button type="button" class="rc-rm" id="rcRm">Remove cover</button></div></section>';
+  window.scrollTo(0,0);
+  app.querySelectorAll('.rc-m img[data-src]').forEach(function(im){im.src=im.getAttribute('data-src');im.onerror=function(){var m=im.parentNode;im.remove();m.classList.add('empty')}});fixLocalImgs(app);
+  var pop=document.getElementById('rcPop'),cur=null;
+  app.querySelectorAll('.rc-cv').forEach(function(bt){bt.onclick=function(e){e.preventDefault();e.stopPropagation();cur=bt.dataset.id;var r=bt.getBoundingClientRect(),hr=app.getBoundingClientRect();
+    pop.style.left=Math.max(0,r.right-hr.left-240)+'px';pop.style.top=(r.bottom-hr.top+6)+'px';pop.hidden=false;document.getElementById('rcRm').hidden=!S.n[cur+':cover']}});
+  document.addEventListener('mousedown',function cl(e){if(!document.getElementById('rcPop')){document.removeEventListener('mousedown',cl);return}if(!e.target.closest('.rc-pop')&&!e.target.closest('.rc-cv'))pop.hidden=true});
+  var setCv=function(v){var k=cur+':cover';S.n[k]=v;S.d[k]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500);pop.hidden=true;groupPage(id)};
+  document.getElementById('rcRm').onclick=function(){setCv('')};
+  document.getElementById('rcFile').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f||!cur)return;var priv=document.getElementById('rcPriv').checked,tid=cur;
+    (isPdf(f)?pdfToImage(f):Promise.resolve(f)).then(function(ff){if(!ff)return;return addFiles(tid,[ff],priv).then(function(ids){if(ids&&ids.length){cur=tid;setCv('images/uploads/'+tid+'/'+ids[0]+'.jpg')}})})}}
 function route(){if(CV&&CV.dirty)cvSave();if(CV&&CV.io)CV.io.disconnect();memClose();CV=null;var m=location.hash.match(/^#\/t\/([\w-]+)(?:\/(\d+))?/),gm=location.hash.match(/^#\/g\/([\w-]+)/);if(m){qEl.value='';topic(m[1],m[2]?+m[2]-1:0)}else if(gm){qEl.value='';groupPage(gm[1])}else{home();window.scrollTo(0,0)}}
 window.addEventListener('hashchange',route);
 qEl.addEventListener('input',function(){search(qEl.value)});
