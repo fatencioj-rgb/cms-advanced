@@ -707,3 +707,8 @@ details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .hidetx .mtx{filter:blur(6px);cursor:pointer;user-select:none}.hidetx .mtx.show{filter:none}
 @media (max-width:1200px){.cvlay{grid-template-columns:260px minmax(0,1fr)}.syhid .cvlay{grid-template-columns:44px minmax(0,1fr)}.wai{display:none}}
 @media (max-width:760px){.cvlay,.syhid .cvlay{grid-template-columns:minmax(0,1fr)}.hub{grid-template-columns:1fr}.cvd .slots{grid-template-columns:1fr}.memo-g{grid-template-columns:1fr}.memo{padding:12px}}
+
+/* map-first page off: two columns again */
+.cvlay:not(:has(.wai)){grid-template-columns:260px minmax(0,1fr)}
+.syhid .cvlay:not(:has(.wai)){grid-template-columns:44px minmax(0,1fr)}
+@media (max-width:760px){.cvlay:not(:has(.wai)),.syhid .cvlay:not(:has(.wai)){grid-template-columns:minmax(0,1fr)}}

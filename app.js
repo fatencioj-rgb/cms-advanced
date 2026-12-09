@@ -801,11 +801,11 @@ function cvToolbar(){
    '<div class="tg tb-ins"><button type="button" class="tb-b tb-insb" id="insBtn" aria-haspopup="true" aria-expanded="false">+ Insert</button><div class="ins-menu" id="insMenu" hidden>'+
      ins.map(function(x){return '<button type="button" class="ins-it" data-cv="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+
      '<label class="ins-chk"><input type="checkbox" id="cvPriv"> Keep the next picture on this device only</label></div></div>'+
-   '<div class="tg">'+tbB('subr','+ Sub-region','Add a commune or district with its own number and colour')+tbB('mem','Memory map','Your map with every key line around it')+'</div>'+
+   (HUB_ON?'<div class="tg">'+tbB('subr','+ Sub-region','Add a commune or district with its own number and colour')+tbB('mem','Memory map','Your map with every key line around it')+'</div>':'')+
    '<div class="tg">'+tbB('up','↑','Move this piece up')+tbB('down','↓','Move this piece down')+tbB('undo','↶','Undo')+tbB('redo','↷','Redo')+'</div>'+
    '<div class="tg tg-end">'+tbB('sy','Link to syllabus','Link the piece where the cursor is to syllabus points',' prim')+'</div>'+
    '<div class="tb-ctx" id="cvCtxRow">'+
-   '<div class="tg tg-ctx" id="cvSub" hidden><span class="tg-l">Sub-region</span>'+SR_COL.map(function(c,i){return '<button type="button" class="tb-sw" data-cv="src" data-v="'+i+'" title="Colour '+(i+1)+'" aria-label="Sub-region colour '+(i+1)+'" style="background:'+c+'"></button>'}).join('')+tbB('sfold','Fold / unfold')+tbB('sunpin','Remove its pin')+'</div>'+
+   (HUB_ON?'':'<!--')+'<div class="tg tg-ctx" id="cvSub" hidden><span class="tg-l">Sub-region</span>'+SR_COL.map(function(c,i){return '<button type="button" class="tb-sw" data-cv="src" data-v="'+i+'" title="Colour '+(i+1)+'" aria-label="Sub-region colour '+(i+1)+'" style="background:'+c+'"></button>'}).join('')+tbB('sfold','Fold / unfold')+tbB('sunpin','Remove its pin')+'</div>'+(HUB_ON?'':'-->')+
    '<div class="tg tg-ctx" id="cvRem" hidden><span class="tg-l">Reminder</span>'+[['y','#FFE45E','Yellow'],['g','#A6E3A1','Green'],['b','#9CCBFF','Blue'],['r','#FFB0C8','Pink']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="remc" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="Reminder colour: '+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('remn','Narrower')+tbB('remw','Wider')+tbB('remf','Full width')+'</div>'+
    '<div class="tg tg-ctx" id="cvCtx" hidden><span class="tg-l">Table / columns</span>'+tbB('addrow','+ Row')+tbB('addcol','+ Column')+tbB('delrow','− Row')+tbB('delcol','− Column')+'</div></div>'+
    '<input type="file" id="cvFile" accept="image/*,application/pdf,.pdf" hidden></div>'}
@@ -825,9 +825,9 @@ function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','a
   var items=syItems(t);
   var h='<div class="cvwrap'+(S.syHide?' syhid':'')+'" id="cvwrap">'+cvToolbar()+'<div class="cvlay">'+syHTML(t,items)+
     '<section class="cv"><div class="cv-top"><h1 class="cv-h">'+esc(t.name)+'</h1><p class="cv-st" id="cvSt"></p></div>'+
-    '<div class="kpb"><b>Key points to remember</b><div id="kpEd" class="kp-ed" contenteditable="true" spellcheck="true" data-ph="One or two lines: what you must never forget about '+esc(t.name)+'"></div></div>'+
-    '<div class="hub" id="hub"></div>'+
-    '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section><aside class="wai" id="wai"></aside></div></div>';
+    (HUB_ON?'<div class="kpb"><b>Key points to remember</b><div id="kpEd" class="kp-ed" contenteditable="true" spellcheck="true" data-ph="One or two lines: what you must never forget about '+esc(t.name)+'"></div></div>'+
+    '<div class="hub" id="hub"></div>':'')+
+    '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section>'+(HUB_ON?'<aside class="wai" id="wai"></aside>':'')+'</div></div>';
   app.innerHTML=h;window.scrollTo(0,0);
   CV={id:id,t:t,items:items,dirty:false,timer:null,r:null,cyc:{},link:null};
   var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvStatus();kpBind(id);CV.hubSig='';hubRender();
@@ -851,6 +851,7 @@ function cvLinkEnd(){var w=document.getElementById('cvwrap');if(CV.link)CV.link.
   var o=S.syO||{A:1};document.querySelectorAll('.sy-g').forEach(function(g){var op=!!o[g.dataset.g];g.nextElementSibling.hidden=!op;g.setAttribute('aria-expanded',op)})}
 
 /* ---- map-first region: key points, hub map with numbered sub-regions, "where am I", memory map ---- */
+var HUB_ON=false; /* map-first page switched off for now (Fiorella, 20 Nov); data kept in <topic>:hub and <topic>:kp */
 var SR_COL=['#7FA7D6','#E0A458','#7FB685','#B49FDC','#E58F8F','#6FC2C0','#D9C15B','#C9A27E'];
 var SR_SLOTS=['Where &amp; soil','Grapes &amp; style','Quality &amp; classification','Producers &amp; sites','Numbers','Watch out'];
 function hubGet(){try{return JSON.parse(S.n[CV.id+':hub']||'{}')||{}}catch(e){return {}}}
