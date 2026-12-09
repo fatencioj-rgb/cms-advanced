@@ -519,12 +519,12 @@ function cvToolbar(){
    '<div class="tg">'+[['c-ink','#1B1F24','Black text'],['c-accent','#2F4858','Slate text'],['c-muted','#55606B','Grey text'],['c-clay','#A3573A','Clay text']].map(function(c){return '<button type="button" class="tb-sw" data-cv="col" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+'</div>'+
    '<div class="tg">'+[['hl-y','#FFE45E','Highlight: key point'],['hl-g','#A6E3A1','Highlight: I know it'],['hl-b','#9CCBFF','Highlight: review'],['hl-r','#FFB0C8','Highlight: exam trap']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="hl" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('clear','Clear','Remove highlight, colour and font')+'</div>'+
    '<div class="tg">'+tbB('h2','Heading')+tbB('h3','Subheading')+tbB('p','Text','Normal text')+tbB('ul','• List','Bullet list')+tbB('ol','1. List','Numbered list')+tbB('check','☐ Checklist','Checklist')+'</div>'+
-   '<div class="tg">'+tbB('img','Image','Insert an image where the cursor is')+tbB('map','Map + pins','Insert a map you can pin')+'<label class="tb-chk" title="The next image or map stays in this browser and is never uploaded"><input type="checkbox" id="cvPriv"> device only</label>'+tbB('table','Table')+tbB('cols','Columns')+'</div>'+
+   '<div class="tg">'+tbB('img','Image','Insert an image (JPG, PNG or PDF) where the cursor is')+tbB('map','Map + pins','Insert a map (JPG, PNG or PDF) you can pin')+'<label class="tb-chk" title="The next image or map stays in this browser and is never uploaded"><input type="checkbox" id="cvPriv"> device only</label>'+tbB('table','Table')+tbB('cols','Columns')+'</div>'+
    '<div class="tg">'+tbB('key','Remember','Keep in mind box')+tbB('trap','Exam trap')+tbB('btw','By the way')+tbB('hide','Hide to test','Hidden answer, click to reveal')+tbB('link','Link')+'</div>'+
    '<div class="tg">'+tbB('up','↑','Move this piece up')+tbB('down','↓','Move this piece down')+tbB('undo','↶','Undo')+tbB('redo','↷','Redo')+'</div>'+
    '<div class="tg tg-ctx" id="cvCtx" hidden>'+tbB('addrow','+ Row')+tbB('addcol','+ Column')+tbB('delrow','− Row')+tbB('delcol','− Column')+'</div>'+
    '<div class="tg">'+tbB('sy','Link to syllabus','Link the piece where the cursor is to syllabus points',' prim')+'</div>'+
-   '<input type="file" id="cvFile" accept="image/*" hidden></div>'}
+   '<input type="file" id="cvFile" accept="image/*,application/pdf,.pdf" hidden></div>'}
 
 function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','adv-only');
   var t=topicById(id); if(!t){location.hash='#/';return}
@@ -664,10 +664,11 @@ function cvBind(d){
   d.addEventListener('blur',function(){if(CV&&CV.dirty){clearTimeout(CV.timer);cvSave()}});
   d.addEventListener('paste',function(e){var cd=e.clipboardData;if(!cd)return;var fs=[].filter.call(cd.files||[],isImg);
     e.preventDefault();e.stopPropagation();
+    var pf=[].filter.call(cd.files||[],isPdf);if(!fs.length&&pf.length)fs=pf;
     if(fs.length){cvUpload(fs[0],'img');return}
     var html=cd.getData('text/html'),txt=cd.getData('text/plain');
     if(html){var c=cvClean(html).replace(/ class="[^"]*"/g,'');document.execCommand('insertHTML',false,c)}else document.execCommand('insertText',false,txt)});
-  d.addEventListener('drop',function(e){var fs=[].filter.call(e.dataTransfer&&e.dataTransfer.files||[],isImg);if(!fs.length)return;e.preventDefault();e.stopPropagation();
+  d.addEventListener('drop',function(e){var fs=[].filter.call(e.dataTransfer&&e.dataTransfer.files||[],function(f){return isImg(f)||isPdf(f)});if(!fs.length)return;e.preventDefault();e.stopPropagation();
     var pos=cvPoint(e.clientX,e.clientY);if(pos){var s=window.getSelection();s.removeAllRanges();s.addRange(pos);CV.r=pos}cvUpload(fs[0],'img')});
   d.addEventListener('dragover',function(e){if(e.dataTransfer&&[].some.call(e.dataTransfer.items||[],function(x){return x.kind==='file'}))e.preventDefault()});
   d.addEventListener('keydown',function(e){
@@ -710,7 +711,17 @@ function cvBind(d){
   document.querySelectorAll('.sy-it').forEach(function(b){b.onclick=function(){cvGoSy(b.dataset.sy,b)}});
 }
 function cvSelWatch(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var s=window.getSelection();if(s&&s.rangeCount&&d.contains(s.getRangeAt(0).commonAncestorContainer)){CV.r=s.getRangeAt(0).cloneRange();cvCtx()}}
-function cvUpload(file,kind){var priv=!!(document.getElementById('cvPriv')||{}).checked;var keep=CV.r;
+var PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',pdfLib=null;
+function isPdf(f){return f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))}
+function pdfToImage(file){var st=document.getElementById('cvSt');if(st)st.textContent='Turning the PDF into an image…';
+  if(!pdfLib)pdfLib=import(PDFJS+'pdf.min.mjs').then(function(m){m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';return m});
+  return pdfLib.then(function(lib){return file.arrayBuffer().then(function(buf){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){
+    var n=1;if(doc.numPages>1){var a=prompt('This PDF has '+doc.numPages+' pages. Which page do you want as the picture?','1');if(a===null)return null;n=Math.max(1,Math.min(doc.numPages,parseInt(a,10)||1))}
+    return doc.getPage(n).then(function(pg){var v0=pg.getViewport({scale:1}),sc=Math.min(4,2600/Math.max(v0.width,v0.height)),v=pg.getViewport({scale:sc});
+      var c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+      return pg.render({canvasContext:ctx,viewport:v}).promise.then(function(){return new Promise(function(ok){c.toBlob(function(b){ok(b?new File([b],(file.name||'map').replace(/\.pdf$/i,'')+'.jpg',{type:'image/jpeg'}):null)},'image/jpeg',0.92)})})})})
+  .catch(function(){alert('That PDF could not be opened as a picture. Try saving the page as JPG or PNG.');return null}).then(function(f){cvStatus();return f})}
+function cvUpload(file,kind){if(isPdf(file)){var keep0=CV.r;pdfToImage(file).then(function(f){if(f&&CV){CV.r=keep0;cvUpload(f,kind)}});return}var priv=!!(document.getElementById('cvPriv')||{}).checked;var keep=CV.r;
   addFiles(CV.id,[file],priv).then(function(ids){if(!ids.length||!CV)return;if(keep){var s=window.getSelection();s.removeAllRanges();s.addRange(keep);CV.r=keep}
     cvPlaceMedia(kind,'images/uploads/'+CV.id+'/'+ids[0]+'.jpg',priv);var pc=document.getElementById('cvPriv');if(pc)pc.checked=false})}
 function cvMediaOp(m,op){var w=+m.getAttribute('data-w')||300;
