@@ -482,7 +482,6 @@ document.addEventListener('click',function(e){
    Syllabus on the left; each piece can be linked to syllabus points (data-sy="a0,f3"). ---- */
 var CV=null;
 function cvKey(id){return id+':canvas'}
-function syItems(t){return t.adv.map(function(x,i){return {id:'a'+i,lv:'A',t:x,n:'A'+(i+1)}}).concat(t.found.map(function(x,i){return {id:'f'+i,lv:'F',t:x,n:'F'+(i+1)}}))}
 var CV_TAGS={P:1,DIV:1,SPAN:1,B:1,STRONG:1,I:1,EM:1,U:1,BR:1,H2:1,H3:1,UL:1,OL:1,LI:1,TABLE:1,TBODY:1,THEAD:1,TR:1,TH:1,TD:1,IMG:1,A:1};
 var CV_DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,svg:1,SVG:1,TEMPLATE:1,FORM:1,INPUT:1,BUTTON:1,SELECT:1,TEXTAREA:1};
 function cvClean(html){
@@ -495,7 +494,7 @@ function cvClean(html){
     if(!CV_TAGS[n.tagName]){while(n.firstChild)n.parentNode.insertBefore(n.firstChild,n);n.remove();return}
     [].slice.call(n.attributes).forEach(function(a){var k=a.name,v=a.value,ok=false;
       if(k==='class')ok=/^[\w -]*$/.test(v);
-      else if(k==='data-sy')ok=/^[af\d,]*$/.test(v);
+      else if(k==='data-sy')ok=/^[aicf\d,]*$/.test(v);
       else if(k==='data-c')ok=v==='0'||v==='1';
       else if(k==='data-w')ok=/^\d{2,4}$/.test(v);
       else if(k==='data-f')ok=/^(l|r|c|free)$/.test(v);
@@ -516,51 +515,15 @@ function cvText(html){var d=document.createElement('div');d.innerHTML=cvClean(ht
 var CV_FONTS=[['','Font'],['f-cal','Calibri'],['f-con','Consolas']];
 var CV_SIZES=[['','Size (px)']].concat([10,11,12,13,14,15,16,18,20,22,24,28,32,36].map(function(n){return ['s-'+n,n+' px']}));
 function tbB(a,label,title,extra){return '<button type="button" class="tb-b'+(extra||'')+'" data-cv="'+a+'" title="'+esc(title||label)+'" aria-label="'+esc(title||label)+'">'+label+'</button>'}
-function cvToolbar(){
-  return '<div class="cvtb" id="cvtb" role="toolbar" aria-label="Insert and format">'+
-   '<div class="tg"><select class="tb-s" data-cv="font" aria-label="Font">'+CV_FONTS.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>'}).join('')+'</select>'+
-   '<select class="tb-s" data-cv="size" aria-label="Size">'+CV_SIZES.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>'}).join('')+'</select>'+
-   tbB('bold','<b>B</b>','Bold')+tbB('italic','<i>I</i>','Italic')+tbB('underline','<u>U</u>','Underline')+'</div>'+
-   '<div class="tg">'+[['c-ink','#1B1F24','Black text'],['c-accent','#2F4858','Slate text'],['c-muted','#55606B','Grey text'],['c-clay','#A3573A','Clay text']].map(function(c){return '<button type="button" class="tb-sw" data-cv="col" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+'</div>'+
-   '<div class="tg">'+[['hl-y','#FFE45E','Highlight: key point'],['hl-g','#A6E3A1','Highlight: I know it'],['hl-b','#9CCBFF','Highlight: review'],['hl-r','#FFB0C8','Highlight: exam trap']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="hl" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('clear','Clear','Remove highlight, colour and font')+'</div>'+
-   '<div class="tg">'+tbB('h2','Heading')+tbB('h3','Subheading')+tbB('p','Text','Normal text')+tbB('ul','• List','Bullet list')+tbB('ol','1. List','Numbered list')+tbB('check','☐ Checklist','Checklist')+'</div>'+
-   '<div class="tg">'+tbB('img','Image','Insert an image or map (JPG, PNG or PDF). You can add pins to any picture')+'<label class="tb-chk" title="The next image or map stays in this browser and is never uploaded"><input type="checkbox" id="cvPriv"> device only</label>'+tbB('table','Table')+tbB('cols','Columns')+'</div>'+
-   '<div class="tg">'+tbB('rem','! Reminder','Small reminder box in a highlighter colour')+tbB('hide','Hide to test','Hidden answer, click to reveal')+tbB('link','Link')+'</div>'+
-   '<div class="tg">'+tbB('up','↑','Move this piece up')+tbB('down','↓','Move this piece down')+tbB('undo','↶','Undo')+tbB('redo','↷','Redo')+'</div>'+
-   '<div class="tg tg-ctx" id="cvRem" hidden><span class="tg-l">Reminder</span>'+[['y','#FFE45E','Key point'],['g','#A6E3A1','I know it'],['b','#9CCBFF','Review'],['r','#FFB0C8','Exam trap']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="remc" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="Reminder colour: '+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('remn','Narrower')+tbB('remw','Wider')+tbB('remf','Full width')+'</div>'+
-   '<div class="tg tg-ctx" id="cvCtx" hidden>'+tbB('addrow','+ Row')+tbB('addcol','+ Column')+tbB('delrow','− Row')+tbB('delcol','− Column')+'</div>'+
-   '<div class="tg">'+tbB('sy','Link to syllabus','Link the piece where the cursor is to syllabus points',' prim')+'</div>'+
-   '<input type="file" id="cvFile" accept="image/*,application/pdf,.pdf" hidden></div>'}
-
-function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','adv-only');
-  var t=topicById(id); if(!t){location.hash='#/';return}
-  renderNav(t.group,t.id);S.last={id:id,bi:0};save();
-  var items=syItems(t),it=function(x){return '<button type="button" class="sy-it" data-sy="'+x.id+'"><span class="chip '+(x.lv==='A'?'cA':'lvF')+'">'+x.n+'</span><span class="sy-t">'+esc(x.t)+'</span><span class="sy-c">0</span></button>'};
-  var h='<div class="cvwrap'+(S.syHide?' syhid':'')+'" id="cvwrap">'+cvToolbar()+'<div class="cvlay">'+
-    '<aside class="sy" id="sy"><button type="button" class="sy-open" id="syOpen" title="Show the syllabus" aria-label="Show the syllabus">»<span>Syllabus</span></button><div class="sy-in">'+
-    '<div class="sy-h"><span>Syllabus · '+esc(t.name)+'</span><button type="button" id="syHide" class="sy-x" title="Hide the syllabus">« Hide</button></div>'+
-    (t.note?'<p class="sy-note">'+esc(t.note)+'</p>':'')+
-    '<button type="button" class="sy-g" data-g="A" aria-expanded="'+(S.syA!==0)+'">Advanced <span>'+t.adv.length+'</span></button><div class="sy-l"'+(S.syA===0?' hidden':'')+'>'+items.filter(function(x){return x.lv==='A'}).map(it).join('')+'</div>'+
-    '<button type="button" class="sy-g" data-g="F" aria-expanded="'+(S.syF===1)+'">Foundation (I + C) <span>'+t.found.length+'</span></button><div class="sy-l"'+(S.syF===1?'':' hidden')+'>'+items.filter(function(x){return x.lv==='F'}).map(it).join('')+'</div>'+
-    '</div></aside>'+
-    '<section class="cv"><h1 class="cv-h">'+esc(t.name)+'</h1><p class="cv-st" id="cvSt"></p>'+
-    '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section></div>'+
-    '<div class="sypop" id="syPop" hidden></div></div>';
-  app.innerHTML=h;window.scrollTo(0,0);
-  CV={id:id,t:t,items:items,dirty:false,timer:null,r:null,cyc:{}};
-  var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvStatus();
-  pullNotes().then(function(){if(!CV||CV.id!==id||CV.dirty||document.activeElement===d)return;var cur=cvSerialize(d),rem=cvClean(S.n[cvKey(id)]||'');if(rem!==cur){cvLoad(d)}cvStatus();if(GH)pushNotes()});
-}
 function cvLoad(d){var html=cvClean(S.n[cvKey(CV.id)]||'');d.innerHTML=html.trim()?html:'<p><br></p>';cvDecorate(d);cvCount();cvFit()}
 function cvSerialize(d){var c=d.cloneNode(true);
   c.querySelectorAll('[data-ui]').forEach(function(x){x.remove()});
   c.querySelectorAll('[data-syl]').forEach(function(x){x.removeAttribute('data-syl')});
-  c.querySelectorAll('.open,.sel,.flash,.pinmode,.miss,.zoomed,.locked,.dragging').forEach(function(x){x.classList.remove('open','sel','flash','pinmode','miss','zoomed','locked','dragging')});
+  c.querySelectorAll('.open,.sel,.flash,.pinmode,.miss,.zoomed,.locked,.dragging,.linking').forEach(function(x){x.classList.remove('open','sel','flash','pinmode','miss','zoomed','locked','dragging','linking')});
   c.querySelectorAll('[contenteditable]').forEach(function(x){x.removeAttribute('contenteditable')});
   c.querySelectorAll('img').forEach(function(x){x.removeAttribute('src')});
   c.querySelectorAll('[style]').forEach(function(x){x.removeAttribute('style')});
   var out=cvClean(c.innerHTML);return /^\s*(<p><br><\/p>)?\s*$/.test(out)?'':out}
-function cvSyl(ids){var m={};CV.items.forEach(function(x){m[x.id]=x});return ids.map(function(k){return m[k]?m[k].n:''}).filter(Boolean).sort(function(p,q){return p[0]===q[0]?(+p.slice(1))-(+q.slice(1)):p<q?-1:1}).join(' · ')}
 function cvDecorate(root){
   [].forEach.call(root.children,function(p){var s=(p.getAttribute('data-sy')||'').split(',').filter(Boolean);if(s.length)p.setAttribute('data-syl',cvSyl(s));else p.removeAttribute('data-syl')});
   root.querySelectorAll('span.cimg,span.cmap').forEach(cvMedia);
@@ -574,11 +537,6 @@ function cvStatus(){var el=document.getElementById('cvSt');if(!el||!CV)return;va
 function cvChanged(){if(!CV)return;CV.dirty=true;cvStatus();clearTimeout(CV.timer);CV.timer=setTimeout(cvSave,700)}
 function cvSave(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var k=cvKey(CV.id),v=cvSerialize(d);
   CV.dirty=false;if((S.n[k]||'')!==v){S.n[k]=v;S.d[k]=1;save();clearTimeout(noteTimer);noteTimer=setTimeout(pushNotes,1500)}cvCount();cvStatus()}
-function cvCount(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var c={};
-  [].forEach.call(d.children,function(p){(p.getAttribute('data-sy')||'').split(',').filter(Boolean).forEach(function(k){c[k]=(c[k]||0)+1})});
-  document.querySelectorAll('.sy-it').forEach(function(b){var n=c[b.dataset.sy]||0,el=b.querySelector('.sy-c');el.textContent=n;b.classList.toggle('has',n>0)})}
-
-/* selection helpers */
 function cvRange(){var d=document.getElementById('cvd'),s=window.getSelection();if(s&&s.rangeCount){var r=s.getRangeAt(0);if(d&&d.contains(r.commonAncestorContainer))return r}
   if(CV&&CV.r&&d&&d.contains(CV.r.commonAncestorContainer)){s.removeAllRanges();s.addRange(CV.r);return CV.r}return null}
 function cvTop(n){var d=document.getElementById('cvd');if(!d||!n)return null;while(n&&n.parentNode!==d)n=n.parentNode;return n&&n.parentNode===d?n:null}
@@ -621,7 +579,7 @@ function cvRemOp(a,v){var b=cvRemBox();if(!b)return;var d=document.getElementByI
   else{var w=b.offsetWidth;if(a==='remf'){b.removeAttribute('data-w');b.style.width=''}
     else{w=Math.max(160,Math.min(d.clientWidth,w+(a==='remw'?80:-80)));if(w>=d.clientWidth){b.removeAttribute('data-w');b.style.width=''}else{b.setAttribute('data-w',w);b.style.width=w+'px'}}}
   cvChanged()}
-function cvCtx(){var c=document.getElementById('cvCtx');if(!c)return;c.hidden=!(cvCell()||cvColBox());var rm=document.getElementById('cvRem');if(rm)rm.hidden=!cvRemBox()}
+function cvCtx(){var c=document.getElementById('cvCtx');if(!c)return;c.hidden=!(cvCell()||cvColBox());var rm=document.getElementById('cvRem');if(rm)rm.hidden=!cvRemBox();var row=document.getElementById('cvCtxRow');if(row)row.classList.toggle('on',!c.hidden||(rm&&!rm.hidden))}
 function cvTblOp(op){var cell=cvCell(),col=cvColBox();
   if(cell){var tr=cell.parentNode,tb=tr.parentNode,ix=[].indexOf.call(tr.children,cell);
     if(op==='addrow'){var nr=document.createElement('tr');[].forEach.call(tr.children,function(){var td=document.createElement('td');td.innerHTML='<br>';nr.appendChild(td)});tr.after(nr)}
@@ -668,6 +626,7 @@ function cvBind(d){
     var pos=cvPoint(e.clientX,e.clientY);if(pos){var s=window.getSelection();s.removeAllRanges();s.addRange(pos);CV.r=pos}cvUpload(fs[0],'img')});
   d.addEventListener('dragover',function(e){if(e.dataTransfer&&[].some.call(e.dataTransfer.items||[],function(x){return x.kind==='file'}))e.preventDefault()});
   d.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&CV.link){cvLinkEnd();return}
     if(e.key==='Enter'&&!e.shiftKey){var r=cvRange();if(!r)return;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;
       var rtt=n.closest('.rem-t');if(rtt){e.preventDefault();var nx=rtt.nextElementSibling;if(!nx){nx=document.createElement('p');nx.innerHTML='<br>';rtt.after(nx)}cvCaretEnd(nx);return}var p=n.closest('p,h3');var box=p&&p.parentNode&&p.parentNode.closest&&p.parentNode.closest('.cnote,.chide');
       if(p&&box&&p.parentNode===box&&!p.textContent.trim()&&p===box.lastElementChild&&box.children.length>1){e.preventDefault();var np=document.createElement('p');np.innerHTML='<br>';cvTop(box).after(np);p.remove();cvCaretEnd(np);cvChanged()}}
@@ -685,6 +644,7 @@ function cvBind(d){
   if(!window.__cvRs){window.addEventListener('resize',function(){var dd=document.getElementById('cvd');if(dd){dd.querySelectorAll(':scope>span[data-f="free"]').forEach(cvPlace);cvFit()}});window.__cvRs=1}
   tb.addEventListener('mousedown',function(e){if(e.target.closest('button'))e.preventDefault()});
   tb.addEventListener('click',function(e){var b=e.target.closest('button[data-cv]');if(!b)return;var a=b.dataset.cv,v=b.dataset.v;
+    if(b.classList.contains('ins-it')){document.getElementById('insMenu').hidden=true;document.getElementById('insBtn').setAttribute('aria-expanded','false')}
     if(a!=='sy'&&a!=='undo'&&a!=='redo')cvRange();
     var ex=function(c,arg){document.execCommand(c,false,arg||null);cvChanged()};
     if(a==='bold'||a==='italic'||a==='underline')ex(a);
@@ -702,14 +662,19 @@ function cvBind(d){
     else if(a==='up')cvMove(-1);else if(a==='down')cvMove(1);
     else if(a==='undo'||a==='redo'){d.focus();ex(a)}
     else if(/^(add|del)(row|col)$/.test(a))cvTblOp(a);
-    else if(a==='sy')cvSyPop();
+    else if(a==='sy')cvLinkStart();
     cvCtx()});
-  tb.querySelectorAll('select').forEach(function(s){s.onchange=function(){if(s.value!==''||true)cvWrap(s.dataset.cv==='font'?'f':'s',s.value);s.selectedIndex=0;d.focus()}});
+  tb.querySelectorAll('select').forEach(function(s){s.onchange=function(){cvRange();var k=s.dataset.cv;
+    if(k==='block'){if(s.value){d.focus();cvRange();document.execCommand('formatBlock',false,s.value.toUpperCase());cvChanged()}}else cvWrap(k==='font'?'f':'s',s.value);s.selectedIndex=0;d.focus()}});
+  var ib=document.getElementById('insBtn'),im=document.getElementById('insMenu');
+  ib.onclick=function(){var o=im.hidden;im.hidden=!o;ib.setAttribute('aria-expanded',o)};
+  if(!window.__cvIns){document.addEventListener('mousedown',function(e){var m=document.getElementById('insMenu');if(m&&!m.hidden&&!e.target.closest('.tb-ins')){m.hidden=true;var b2=document.getElementById('insBtn');if(b2)b2.setAttribute('aria-expanded','false')}});window.__cvIns=1}
+  document.getElementById('syLinkDone').onclick=function(){cvLinkEnd()};
   document.getElementById('cvFile').onchange=function(e){var f=e.target.files&&e.target.files[0];if(f)cvUpload(f,CV.pend||'img')};
   document.getElementById('syHide').onclick=function(){S.syHide=1;save();wrap.classList.add('syhid')};
   document.getElementById('syOpen').onclick=function(){S.syHide=0;save();wrap.classList.remove('syhid')};
-  document.querySelectorAll('.sy-g').forEach(function(g){g.onclick=function(){var l=g.nextElementSibling,open=l.hidden;l.hidden=!open;g.setAttribute('aria-expanded',open);if(g.dataset.g==='A')S.syA=open?1:0;else S.syF=open?1:0;save()}});
-  document.querySelectorAll('.sy-it').forEach(function(b){b.onclick=function(){cvGoSy(b.dataset.sy,b)}});
+  document.querySelectorAll('.sy-g').forEach(function(g){g.onclick=function(){var l=g.nextElementSibling,open=l.hidden;l.hidden=!open;g.setAttribute('aria-expanded',open);if(!CV.link){S.syO=S.syO||{A:1};S.syO[g.dataset.g]=open?1:0;save()}}});
+  document.querySelectorAll('.sy-it').forEach(function(b){b.onclick=function(){if(CV.link)cvLinkToggle(b.dataset.sy);else cvGoSy(b.dataset.sy,b)}});
 }
 function cvSelWatch(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var s=window.getSelection();if(s&&s.rangeCount&&d.contains(s.getRangeAt(0).commonAncestorContainer)){CV.r=s.getRangeAt(0).cloneRange();cvCtx()}}
 var PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/',pdfLib=null;
@@ -809,6 +774,71 @@ function cvPointerDown(e){var d=document.getElementById('cvd');
   cvFreeStart(m0,e)}
 function cvWheel(e){var m=e.target.closest&&e.target.closest('span.cimg.sel,span.cmap.sel');if(!m||m.getAttribute('data-lock')==='1')return;e.preventDefault();
   var v=mz(m);m.setAttribute('data-z',Math.max(1,Math.min(8,v.z*(e.deltaY<0?1.12:0.89))));cvApplyZoom(m);cvChanged()}
+
+var LV={I:'Introductory',C:'Certified',IC:'Introductory + Certified',A:'Advanced'},LV_ORD={I:0,IC:1,C:2,A:3};
+function syItems(t){var s=(window.CMS_SYL||{})[t.id]||{},o=[];
+  function add(arr,lv){(arr||[]).forEach(function(x,i){o.push({id:lv.toLowerCase()+i,lv:lv,t:x,n:lv+(i+1)})})}
+  if(s.IC&&s.IC.length)add(s.IC,'IC');else{add(s.I,'I');add(s.C,'C')}
+  add(t.adv,'A');return o}
+function cvSyl(ids){var m={};CV.items.forEach(function(x){m[x.id]=x});
+  return ids.map(function(k){return m[k]}).filter(Boolean).sort(function(p,q){return LV_ORD[p.lv]-LV_ORD[q.lv]||(+p.n.replace(/\D/g,''))-(+q.n.replace(/\D/g,''))}).map(function(x){return x.n}).join(' · ')}
+function cvToolbar(){
+  var ins=[['img','Image','JPG, PNG or PDF. Pins, zoom and lock'],['table','Table','Rows and columns'],['cols','Columns','Side by side, like OneNote'],['rem','Reminder','Small coloured box with your title'],['hide','Hide to test','Blurred until you click it'],['check','Checklist','Tick boxes'],['link','Link','Turn the selected words into a link']];
+  return '<div class="cvtb" id="cvtb" role="toolbar" aria-label="Write and insert">'+
+   '<div class="tg"><select class="tb-s" data-cv="block" aria-label="Paragraph style"><option value="">Style</option><option value="p">Text</option><option value="h2">Heading</option><option value="h3">Subheading</option></select>'+
+   '<select class="tb-s" data-cv="font" aria-label="Font">'+CV_FONTS.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>'}).join('')+'</select>'+
+   '<select class="tb-s" data-cv="size" aria-label="Size">'+CV_SIZES.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="tg">'+tbB('bold','<b>B</b>','Bold')+tbB('italic','<i>I</i>','Italic')+tbB('underline','<u>U</u>','Underline')+'</div>'+
+   '<div class="tg">'+[['c-ink','#1B1F24','Black text'],['c-accent','#2F4858','Slate text'],['c-muted','#55606B','Grey text'],['c-clay','#A3573A','Clay text']].map(function(c){return '<button type="button" class="tb-sw" data-cv="col" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+'</div>'+
+   '<div class="tg">'+[['hl-y','#FFE45E','Highlight yellow'],['hl-g','#A6E3A1','Highlight green'],['hl-b','#9CCBFF','Highlight blue'],['hl-r','#FFB0C8','Highlight pink']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="hl" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('clear','Clear','Remove highlight, colour, font and size')+'</div>'+
+   '<div class="tg">'+tbB('ul','• List','Bullet list')+tbB('ol','1. List','Numbered list')+'</div>'+
+   '<div class="tg tb-ins"><button type="button" class="tb-b tb-insb" id="insBtn" aria-haspopup="true" aria-expanded="false">+ Insert</button><div class="ins-menu" id="insMenu" hidden>'+
+     ins.map(function(x){return '<button type="button" class="ins-it" data-cv="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join('')+
+     '<label class="ins-chk"><input type="checkbox" id="cvPriv"> Keep the next picture on this device only</label></div></div>'+
+   '<div class="tg">'+tbB('up','↑','Move this piece up')+tbB('down','↓','Move this piece down')+tbB('undo','↶','Undo')+tbB('redo','↷','Redo')+'</div>'+
+   '<div class="tg tg-end">'+tbB('sy','Link to syllabus','Link the piece where the cursor is to syllabus points',' prim')+'</div>'+
+   '<div class="tb-ctx" id="cvCtxRow">'+
+   '<div class="tg tg-ctx" id="cvRem" hidden><span class="tg-l">Reminder</span>'+[['y','#FFE45E','Yellow'],['g','#A6E3A1','Green'],['b','#9CCBFF','Blue'],['r','#FFB0C8','Pink']].map(function(c){return '<button type="button" class="tb-sw sq" data-cv="remc" data-v="'+c[0]+'" title="'+c[2]+'" aria-label="Reminder colour: '+c[2]+'" style="background:'+c[1]+'"></button>'}).join('')+tbB('remn','Narrower')+tbB('remw','Wider')+tbB('remf','Full width')+'</div>'+
+   '<div class="tg tg-ctx" id="cvCtx" hidden><span class="tg-l">Table / columns</span>'+tbB('addrow','+ Row')+tbB('addcol','+ Column')+tbB('delrow','− Row')+tbB('delcol','− Column')+'</div></div>'+
+   '<input type="file" id="cvFile" accept="image/*,application/pdf,.pdf" hidden></div>'}
+function syHTML(t,items){
+  var groups=['I','IC','C','A'].filter(function(g){return items.some(function(x){return x.lv===g})}),open=S.syO||{A:1};
+  return '<aside class="sy" id="sy"><button type="button" class="sy-open" id="syOpen" title="Show the syllabus" aria-label="Show the syllabus">»<span>Syllabus</span></button><div class="sy-in">'+
+    '<div class="sy-h"><span>Syllabus</span><button type="button" id="syHide" class="sy-x" title="Hide the syllabus" aria-label="Hide the syllabus">«</button></div>'+
+    '<div class="sy-link" id="syLink" hidden><p><b>Linking this piece</b><span id="syLinkQ"></span></p><p class="fine">Tap the points it covers. Tap again to remove.</p><button type="button" id="syLinkDone" class="prim">Done</button></div>'+
+    (t.note?'<p class="sy-note">'+esc(t.note)+'</p>':'')+
+    groups.map(function(g){var its=items.filter(function(x){return x.lv===g}),op=!!open[g];
+      return '<section class="sy-sec lv-'+g+'"><button type="button" class="sy-g" data-g="'+g+'" aria-expanded="'+op+'"><i></i><span>'+LV[g]+'</span><em>'+its.length+'</em></button><div class="sy-l"'+(op?'':' hidden')+'>'+
+        its.map(function(x){return '<button type="button" class="sy-it" data-sy="'+x.id+'"><span class="sy-n">'+x.n+'</span><span class="sy-t">'+esc(x.t)+'</span><span class="sy-c"></span></button>'}).join('')+'</div></section>'}).join('')+
+    '</div></aside>'}
+function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','adv-only');
+  var t=topicById(id); if(!t){location.hash='#/';return}
+  renderNav(t.group,t.id);S.last={id:id,bi:0};save();
+  var items=syItems(t);
+  var h='<div class="cvwrap'+(S.syHide?' syhid':'')+'" id="cvwrap">'+cvToolbar()+'<div class="cvlay">'+syHTML(t,items)+
+    '<section class="cv"><div class="cv-top"><h1 class="cv-h">'+esc(t.name)+'</h1><p class="cv-st" id="cvSt"></p></div>'+
+    '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section></div></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  CV={id:id,t:t,items:items,dirty:false,timer:null,r:null,cyc:{},link:null};
+  var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvStatus();
+  pullNotes().then(function(){if(!CV||CV.id!==id||CV.dirty||document.activeElement===d)return;var cur=cvSerialize(d),rem=cvClean(S.n[cvKey(id)]||'');if(rem!==cur){cvLoad(d)}cvStatus();if(GH)pushNotes()});
+}
+function cvCount(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var c={};
+  [].forEach.call(d.children,function(p){(p.getAttribute('data-sy')||'').split(',').filter(Boolean).forEach(function(k){c[k]=(c[k]||0)+1})});
+  document.querySelectorAll('.sy-it').forEach(function(b){var n=c[b.dataset.sy]||0;b.querySelector('.sy-c').textContent=n?n:'';b.classList.toggle('has',n>0)})}
+function cvLinkStart(){var w=document.getElementById('cvwrap');if(CV.link){cvLinkEnd();return}
+  var r=cvRange(),top=r&&cvTop(r.startContainer);var st=document.getElementById('cvSt');
+  if(!top){if(st)st.textContent='Click inside the piece of your notes you want to link, then press Link to syllabus.';return}
+  CV.link=top;top.classList.add('linking');w.classList.add('linkmode');w.classList.remove('syhid');
+  document.getElementById('syLink').hidden=false;document.getElementById('syLinkQ').textContent='“'+((top.textContent||'').trim().slice(0,60)||'Picture')+'”';
+  document.querySelectorAll('.sy-l[hidden]').forEach(function(l){l.hidden=false;l.previousElementSibling.setAttribute('aria-expanded','true')});
+  cvLinkMark()}
+function cvLinkMark(){var cur=CV.link?(CV.link.getAttribute('data-sy')||'').split(','):[];document.querySelectorAll('.sy-it').forEach(function(b){b.classList.toggle('picked',cur.indexOf(b.dataset.sy)>-1)})}
+function cvLinkToggle(k){var p=CV.link;if(!p)return;var cur=(p.getAttribute('data-sy')||'').split(',').filter(Boolean),i=cur.indexOf(k);if(i>-1)cur.splice(i,1);else cur.push(k);
+  if(cur.length)p.setAttribute('data-sy',cur.join(','));else p.removeAttribute('data-sy');cvDecorate(document.getElementById('cvd'));cvCount();cvLinkMark();cvChanged()}
+function cvLinkEnd(){var w=document.getElementById('cvwrap');if(CV.link)CV.link.classList.remove('linking');CV.link=null;if(w){w.classList.remove('linkmode');if(S.syHide)w.classList.add('syhid')}
+  var b=document.getElementById('syLink');if(b)b.hidden=true;cvLinkMark();
+  var o=S.syO||{A:1};document.querySelectorAll('.sy-g').forEach(function(g){var op=!!o[g.dataset.g];g.nextElementSibling.hidden=!op;g.setAttribute('aria-expanded',op)})}
 
 function search(q){
   q=q.trim().toLowerCase();if(!q){route();return}
