@@ -137,10 +137,10 @@ function renderNav(gid,tid){var el=document.getElementById('nav');if(!el)return;
   document.body.classList.add('side');document.body.classList.remove('home');document.body.classList.toggle('sidehid',!!S.sideHide);
   if(gid)SIDEO[gid]=1;
   el.innerHTML='<div class="sd">'+GROUPS.map(function(g){var op=!!SIDEO[g.id],list=TOPICS.filter(function(t){return t.group===g.id});
-    return '<div class="sd-g'+(g.id===gid?' cur':'')+'"><button type="button" class="sd-gh" data-g="'+g.id+'" aria-expanded="'+op+'"><i style="background:'+dotOf(g.id)+'"></i><span>'+esc(g.name)+'</span><em>'+(op?'▾':'▸')+'</em></button>'+
+    return '<div class="sd-g'+(g.id===gid?' cur':'')+'"><div class="sd-gr"><a class="sd-gh'+(g.id===gid&&!tid?' on':'')+'" href="#/g/'+g.id+'"'+(g.id===gid&&!tid?' aria-current="page"':'')+'><i style="background:'+dotOf(g.id)+'"></i><span>'+esc(g.name)+'</span></a><button type="button" class="sd-tg" data-g="'+g.id+'" aria-expanded="'+op+'" aria-label="Show or hide the regions of '+esc(g.name)+'"><em>'+(op?'▾':'▸')+'</em></button></div>'+
       '<div class="sd-l"'+(op?'':' hidden')+'>'+list.map(function(t){return '<a class="sd-t'+(t.id===tid?' on':'')+'" href="#/t/'+t.id+'"'+(t.id===tid?' aria-current="page"':'')+'>'+esc(t.name)+'</a>'}).join('')+'</div></div>'}).join('')+
     '<div class="sd-foot"><button type="button" class="sd-hide" id="sdHide">« Hide this menu</button></div></div>';
-  el.querySelectorAll('.sd-gh').forEach(function(b){b.onclick=function(){var g=b.dataset.g;SIDEO[g]=!SIDEO[g];var l=b.nextElementSibling;l.hidden=!SIDEO[g];b.setAttribute('aria-expanded',!!SIDEO[g]);b.querySelector('em').textContent=SIDEO[g]?'▾':'▸'}});
+  el.querySelectorAll('.sd-tg').forEach(function(b){b.onclick=function(){var g=b.dataset.g;SIDEO[g]=!SIDEO[g];var l=b.parentNode.nextElementSibling;l.hidden=!SIDEO[g];b.setAttribute('aria-expanded',!!SIDEO[g]);b.querySelector('em').textContent=SIDEO[g]?'▾':'▸'}});
   document.getElementById('sdHide').onclick=function(){S.sideHide=1;save();document.body.classList.add('sidehid');document.body.classList.remove('navopen')};
   sideChrome()}
 function sideChrome(){if(document.getElementById('sdShow'))return;

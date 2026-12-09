@@ -794,3 +794,10 @@ body.side #menuBtn{top:auto;right:auto;bottom:14px;left:200px}
 .rc-rm{background:none;color:#A3573A;font-weight:500}
 .rc-priv{display:flex;gap:6px;align-items:center;font-size:12px;color:#55606B;padding:4px 6px}
 @media (hover:none){.rc-cv{opacity:1}}
+
+.sd-gr{display:flex;align-items:center}
+.sd-gr .sd-gh{flex:1;text-decoration:none}
+.sd-gh.on{background:#EAF1F6}
+.sd-tg{flex:none;width:28px;height:28px;border:0;background:none;border-radius:7px;cursor:pointer;color:#8A949D}
+.sd-tg:hover{background:#F1F4F6}.sd-tg:focus-visible{outline:2px solid #2F4858}
+.sd-tg em{font-style:normal;font-size:10px}
