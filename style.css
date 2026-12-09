@@ -568,3 +568,10 @@ details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .cvd .f-cal,.cvd .f-sans,.cvd .f-serif,.cvd .f-hand{font-family:Calibri,Carlito,'Segoe UI',sans-serif;font-size:inherit;line-height:inherit}
 .cvd .f-con,.cvd .f-mono{font-family:Consolas,'Courier New',monospace}
 .cvd .s-10{font-size:10px;line-height:1.35}.cvd .s-11{font-size:11px;line-height:1.35}.cvd .s-12{font-size:12px;line-height:1.35}.cvd .s-13{font-size:13px;line-height:1.35}.cvd .s-14{font-size:14px;line-height:1.35}.cvd .s-15{font-size:15px;line-height:1.35}.cvd .s-16{font-size:16px;line-height:1.35}.cvd .s-18{font-size:18px;line-height:1.35}.cvd .s-20{font-size:20px;line-height:1.35}.cvd .s-22{font-size:22px;line-height:1.35}.cvd .s-24{font-size:24px;line-height:1.35}.cvd .s-28{font-size:28px;line-height:1.35}.cvd .s-32{font-size:32px;line-height:1.35}.cvd .s-36{font-size:36px;line-height:1.35}
+
+/* syllabus numbers */
+.sy-it .chip,.syp-r .chip{min-width:28px;padding:0 5px;font-size:10.5px}
+.cvd [data-syl]::before{font:600 10px/1.5 var(--sans)!important;letter-spacing:.04em;padding:0 6px!important;border-radius:4px!important;margin:0 0 4px!important;color:#fff!important;background:#2F4858!important;opacity:.85}
+.cimg .pin{position:absolute;transform:translate(-50%,-100%);cursor:grab;touch-action:none;display:flex;flex-direction:column;align-items:center;line-height:1}
+.cimg .pin i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#A3573A;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.cimg .pin em{position:absolute;bottom:20px;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:500 11px/1.3 var(--sans);font-style:normal;color:#1B1F24}
