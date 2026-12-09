@@ -333,7 +333,7 @@ document.addEventListener('selectionchange',function(){if(!E)return;var rt=docum
 
 function renderEdit(){
   var box=document.getElementById('editzone');if(!box||!E)return;
-  var h='<div class="editbar"><b>Editing this block</b><span class="fine">Drag the ⠿ handle to move a piece, or use ↑ ↓. Drop photos between pieces. It saves by itself.</span><span class="eb-r"><button type="button" id="edRevert" data-a="revert">Revert to original</button><button type="button" class="primary" data-a="done">Done</button></span></div><p class="fine" id="edSt"></p>';
+  var h='<div class="editbar"><b>Editing this block</b><span class="fine">Drag the ⠿ handle to move a piece, or use ↑ ↓. Drop photos between pieces. It saves by itself.</span><span class="eb-r"><button type="button" id="edRevert" data-a="revert">Revert to original</button><button type="button" class="primary" data-a="done">Done</button></span></div><details class="fontguide"><summary>Fonts guide</summary><div class="fg-g"><span class="fg-s"><b>Text</b>Inter, for notes and lists</span><span class="fg-m"><b>Titles</b>IBM Plex Mono, for headings only</span><span class="fg-r"><b>Definitions</b>Source Serif, for meanings</span><span class="fg-h"><b>Handwriting</b>Caveat, for your own remarks</span></div></details><p class="fine" id="edSt"></p>';
   h+=gapHTML(0);
   E.chunks.forEach(function(c,i){
     var single=/^!\[[^\]]*\]\(\S+?\)(\{(?:right|left)\})?$/.test(c);

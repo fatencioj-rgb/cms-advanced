@@ -390,3 +390,11 @@ details.hide>summary{cursor:pointer;padding:9px 12px;font:600 13px/1.4 var(--mon
 details.hide>summary em{font:400 12px var(--sans,inherit);color:#7C8B94}
 details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .hide-b{padding:6px 12px 10px}
+
+.rt-bar{position:sticky;top:68px;z-index:15;background:#fff;padding:8px 10px;margin:6px -2px;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(27,31,36,.08)}
+.fontguide{margin:8px 0;font-size:13px}
+.fontguide>summary{cursor:pointer;color:#55606B}
+.fg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:8px}
+.fg-g span{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-size:12.5px;color:#55606B}
+.fg-g b{display:block;font-size:16px;color:#1B1F24;font-weight:500;margin-bottom:2px}
+.fg-s b{font-family:'Inter',sans-serif}.fg-m b{font-family:'IBM Plex Mono',monospace}.fg-r b{font-family:'Source Serif 4',Georgia,serif}.fg-h b{font-family:'Caveat',cursive;font-size:20px}
