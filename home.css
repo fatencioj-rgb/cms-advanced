@@ -1,0 +1,26 @@
+/* Study Hub: INDEX (portada) styles. Edit this file together with home.js. */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:36px;align-items:end;padding:4px 0 34px}
+.hero h1{font-size:46px;line-height:1.06;letter-spacing:-.015em}
+.hero .eyebrow{margin:0 0 10px}
+.hero .lede{color:var(--muted);max-width:58ch;margin:14px 0 0;font-size:16px}
+.hero .count{margin:12px 0 0;font-size:13px;font-weight:500;color:var(--ink)}
+.resume{display:flex;flex-direction:column;gap:3px;min-width:300px;max-width:360px;border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:var(--surface-2)}
+.resume:hover{border-color:var(--accent)}
+.resume .rl{font-size:10.5px;letter-spacing:.14em;font-weight:600;color:var(--muted)}
+.resume b{font:600 21px/1.2 var(--serif)}
+.resume .rs{font:13px/1.35 var(--mono);color:var(--accent)}
+.resume .ra{margin-top:6px;font-size:13px;font-weight:600;color:var(--accent)}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;transition:border-color .15s}
+.gcard:hover{border-color:var(--accent)}
+.gc-head{display:block;background:var(--gc);padding:20px 22px 18px}
+.gc-t{display:block;font:600 23px/1.2 var(--serif);color:var(--ink)}
+.gc-b{display:block;margin-top:5px;font-size:13px;line-height:1.4;color:var(--ink);opacity:.74}
+.gc-pills{display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px;padding:18px 22px 8px;flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink);background:#fff}
+.pill:hover{background:var(--gc);border-color:transparent}
+.pill .nd{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.6;display:inline-block}
+.gc-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 18px;font-size:12.5px;color:var(--muted)}
+.gc-foot a{color:var(--accent);font-weight:600}
+@media (max-width:980px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;gap:22px}.hero h1{font-size:38px}.resume{max-width:none}}
+@media (max-width:640px){.groups{grid-template-columns:1fr}.hero h1{font-size:32px}.hero .lede{font-size:15px}}
