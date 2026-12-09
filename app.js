@@ -564,7 +564,7 @@ function cvSyl(ids){var m={};CV.items.forEach(function(x){m[x.id]=x});return ids
 function cvDecorate(root){
   [].forEach.call(root.children,function(p){var s=(p.getAttribute('data-sy')||'').split(',').filter(Boolean);if(s.length)p.setAttribute('data-syl',cvSyl(s));else p.removeAttribute('data-syl')});
   root.querySelectorAll('span.cimg,span.cmap').forEach(cvMedia);
-  root.querySelectorAll('.cnote').forEach(function(n){var w=+n.getAttribute('data-w');n.style.width=w?w+'px':'';if(!/\brem-[ygbr]\b/.test(n.className)){var o=n.classList.contains('trap')?'r':'y';n.className='cnote rem-'+o}});
+  root.querySelectorAll('.cnote').forEach(function(n){var w=+n.getAttribute('data-w');n.style.width=w?w+'px':'';if(!/\brem-[ygbr]\b/.test(n.className)){var o=n.classList.contains('trap')?'r':'y';n.className='cnote rem-'+o}if(!(n.firstElementChild&&n.firstElementChild.classList.contains('rem-t'))){var tt=document.createElement('div');tt.className='rem-t';tt.textContent='Title';n.insertBefore(tt,n.firstChild)}});
   root.querySelectorAll('a[href]').forEach(function(a){a.title='Ctrl+click to open'});
 }
 function cvSetPins(sp,pins){sp.setAttribute('data-pins',JSON.stringify(pins));cvPins(sp);cvChanged()}
@@ -668,7 +668,8 @@ function cvBind(d){
     var pos=cvPoint(e.clientX,e.clientY);if(pos){var s=window.getSelection();s.removeAllRanges();s.addRange(pos);CV.r=pos}cvUpload(fs[0],'img')});
   d.addEventListener('dragover',function(e){if(e.dataTransfer&&[].some.call(e.dataTransfer.items||[],function(x){return x.kind==='file'}))e.preventDefault()});
   d.addEventListener('keydown',function(e){
-    if(e.key==='Enter'&&!e.shiftKey){var r=cvRange();if(!r)return;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;var p=n.closest('p,h3');var box=p&&p.parentNode&&p.parentNode.closest&&p.parentNode.closest('.cnote,.chide');
+    if(e.key==='Enter'&&!e.shiftKey){var r=cvRange();if(!r)return;var n=r.startContainer;n=n.nodeType===1?n:n.parentNode;
+      var rtt=n.closest('.rem-t');if(rtt){e.preventDefault();var nx=rtt.nextElementSibling;if(!nx){nx=document.createElement('p');nx.innerHTML='<br>';rtt.after(nx)}cvCaretEnd(nx);return}var p=n.closest('p,h3');var box=p&&p.parentNode&&p.parentNode.closest&&p.parentNode.closest('.cnote,.chide');
       if(p&&box&&p.parentNode===box&&!p.textContent.trim()&&p===box.lastElementChild&&box.children.length>1){e.preventDefault();var np=document.createElement('p');np.innerHTML='<br>';cvTop(box).after(np);p.remove();cvCaretEnd(np);cvChanged()}}
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^[biu]$/i.test(e.key)){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()]);cvChanged()}});
   d.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(/^#\//.test(a.getAttribute('href')))location.hash=a.getAttribute('href');else window.open(a.href,'_blank','noopener');return}
@@ -694,7 +695,7 @@ function cvBind(d){
     else if(a==='img'||a==='map')cvPick(a);
     else if(a==='table')cvInsertBlock(cvTable());
     else if(a==='cols')cvInsertBlock('<div class="ccols"><div class="ccol"><h3>Title</h3><p>Write here.</p></div><div class="ccol"><h3>Title</h3><p>Write here.</p></div></div>');
-    else if(a==='rem')cvInsertBlock('<div class="cnote rem-y" data-w="360"><p>Remember this.</p></div>');
+    else if(a==='rem'){cvInsertBlock('<div class="cnote rem-y" data-w="360"><div class="rem-t">Title</div><p><br></p></div>');var rt=cvRemBox();rt=rt&&rt.querySelector('.rem-t');if(rt){var rr=document.createRange();rr.selectNodeContents(rt);var ss=getSelection();ss.removeAllRanges();ss.addRange(rr)}}
     else if(a==='remc'||a==='remn'||a==='remw'||a==='remf')cvRemOp(a,v);
     else if(a==='hide')cvInsertBlock('<div class="chide open"><p>Write the answer here. It stays blurred until you click it.</p></div>');
     else if(a==='link'){var r=cvRange();if(!r||r.collapsed){alert('Select the words you want to turn into a link first.');return}var u=prompt('Paste the address (https://…) or a page of this site (#/t/bordeaux):','https://');if(!u)return;u=u.trim();if(!/^(https:\/\/|#\/)/.test(u)){alert('The link must start with https:// or #/');return}ex('createLink',u);cvDecorate(d)}

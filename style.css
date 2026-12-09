@@ -555,3 +555,9 @@ details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
 .cvd .cnote.rem-r{background:#FFE6EE;border-color:#FFB0C8}.cvd .cnote.rem-r::before{content:'! Exam trap'}
 .cvd .cnote[data-syl]::before{content:attr(data-syl)}
 .tg-l{font:600 11px var(--sans);color:#55606B;margin-right:2px}
+
+/* reminder title is now written by Fiorella */
+.cvd .cnote.rem-y::before,.cvd .cnote.rem-g::before,.cvd .cnote.rem-b::before,.cvd .cnote.rem-r::before{content:none}
+.cvd .cnote[data-syl]::before{content:attr(data-syl)!important}
+.cvd .cnote .rem-t{font:600 10.5px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#1B1F24;opacity:.75;margin:0 0 1px;min-height:1.2em}
+.cvd .cnote>.rem-t+p:last-child:has(>br:only-child)::before{content:'Write here';color:#8A949D}
