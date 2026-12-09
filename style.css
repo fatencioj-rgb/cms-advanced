@@ -378,3 +378,15 @@ main,main:has(.tlayout){max-width:var(--w);padding:36px 24px 90px}
 .one{background:#F1F5F7;color:var(--accent);font:600 12.5px/1.5 var(--mono);padding:6px 8px;border-radius:0 0 4px 4px}
 .mapslot{margin:10px 0;min-height:96px;border:2px dashed #C9D6DD;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#7C8B94;font-size:12px;text-align:center;background:#FAFCFC;padding:8px}
 .mapslot b{letter-spacing:.14em;color:var(--accent);font-size:11px}
+
+.ul li.task{list-style:none;display:flex;gap:9px;align-items:flex-start;margin-left:-18px}
+.tick{flex:none;width:18px;height:18px;margin-top:3px;border:1.5px solid #8FA1AC;border-radius:4px;background:#fff;cursor:pointer;padding:0;position:relative}
+.tick:focus-visible{outline:2px solid var(--accent,#2F4858);outline-offset:2px}
+li.task.done .tick{background:#2F4858;border-color:#2F4858}
+li.task.done .tick::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+li.task.done>span{color:#55606B;text-decoration:line-through}
+details.hide{margin:12px 0;border:1px solid #E3E7EA;border-radius:8px;background:#FAFCFC}
+details.hide>summary{cursor:pointer;padding:9px 12px;font:600 13px/1.4 var(--mono);color:#2F4858;list-style:none}
+details.hide>summary em{font:400 12px var(--sans,inherit);color:#7C8B94}
+details.hide[open]>summary{border-bottom:1px solid #E3E7EA}
+.hide-b{padding:6px 12px 10px}
