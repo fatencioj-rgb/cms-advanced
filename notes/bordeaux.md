@@ -4,6 +4,43 @@
 
 ## 1. Bordeaux foundations
 
+### At a glance: Bordeaux in four columns
+
+::: columns
+::: col Where and what
+[[map: Bordeaux, Left Bank and Right Bank]]
+> KEY POINTS: Left Bank = Médoc + Graves. Wines are blends.
+- The Left Bank includes the Médoc, between the Atlantic and the Gironde estuary, and the Graves, south of Bordeaux on the left bank of the Garonne.
+- Bordeaux wines are most often a blend of several varieties, which the CIVB calls a defining trait.
+- Sources: [CIVB, Médoc](https://www.bordeaux.com/en/designations/medoc/), [CIVB, Graves](https://www.bordeaux.com/en/designations/graves/graves/)
+:::
+::: col Grape varieties
+[[map: Variety shares by appellation]]
+> KEY POINTS: Merlot 66%, Cabernet Sauvignon 22.5%. Whites: Sauvignon Blanc 45%, Sémillon 42%.
+- Red: Merlot 66%, Cabernet Sauvignon 22.5%, Cabernet Franc 9.5%, auxiliary 2%.
+- White: Sauvignon Blanc 45%, Sémillon 42%, Muscadelle 5%, auxiliary 8%.
+- (A) The blend changes with the appellation. Pauillac is Cabernet Sauvignon country, Saint-Julien has over 60%, Listrac-Médoc and Moulis lead with Merlot, and Graves is Merlot-led (59% Merlot, 33% Cabernet Sauvignon).
+- Source: [CIVB, grape varieties](https://www.bordeaux.com/en/grape-varieties/)
+:::
+::: col Soils and climate
+[[map: Médoc soils]]
+> KEY POINTS: The Gironde moderates the climate. Left Bank soils are gravel rises.
+- The estuary reduces summer heat and winter frost (Saint-Julien, Haut-Médoc).
+- Haut-Médoc soils: Quaternary sandy gravel from the Garonne over Tertiary clay-limestone.
+- (A) Listrac-Médoc: clay-limestone west for Merlot, Garonne gravel east for Cabernet Sauvignon.
+- (A) Moulis: gravel gives powerful wines, clay-limestone gives fuller, rounder ones.
+- Sources: [CIVB, Haut-Médoc](https://www.bordeaux.com/en/designations/medoc/haut-medoc/), [CIVB, Listrac-Médoc](https://www.bordeaux.com/en/designations/medoc/listrac-medoc/)
+:::
+::: col How it is sold
+[[map: Place de Bordeaux, grower to merchant]]
+> KEY POINTS: Grower, broker (courtier), négociant: the Place de Bordeaux.
+- The Place de Bordeaux links growers, wine merchants (négociants) and brokers (courtiers).
+- The broker is an independent intermediary between grower and merchant.
+- Pending an official source: en primeur, AOP versus IGP, labelling terms.
+- Source: [CIVB, professions](https://www.bordeaux.com/en/professions/)
+:::
+:::
+
 ### Where and what (Introductory)
 
 - The **Left Bank** includes the Médoc, a peninsula between the Atlantic Ocean and the Gironde estuary, and the Graves, south of Bordeaux on the left bank of the Garonne. ([CIVB, Médoc](https://www.bordeaux.com/en/designations/medoc/), [CIVB, Graves](https://www.bordeaux.com/en/designations/graves/graves/))
