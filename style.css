@@ -859,3 +859,17 @@ body.side.sidehid main{padding-left:58px}
 .cvd .chip{font-weight:400}
 .cvd>.cbox.srcon{z-index:6;box-shadow:0 8px 24px rgba(27,31,36,.14)}
 .cvd .fx{grid-template-columns:minmax(60px,max-content) minmax(0,1fr)}.cvd .fx-k{white-space:nowrap}
+
+/* mobile reading view (22 Nov) */
+.cv-tools{display:none}
+@media (max-width:860px){
+ .cv-tools{display:inline-flex;align-items:center;margin:8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:600 13px var(--sans);color:#2F4858;cursor:pointer;min-height:36px}
+ .cvwrap:not(.tbon)>.cvtb{display:none}
+ .cvd{min-height:0!important;min-width:0!important}
+ .cvd>.cbox{position:relative!important;left:auto!important;top:auto!important;width:auto!important;max-width:100%;margin:0 0 16px;border-color:#E8ECEF;z-index:auto}
+ .cvd>span[data-f="free"]{position:relative!important;left:auto!important;top:auto!important;display:block;width:auto!important;max-width:100%;margin:0 0 16px}
+ .cvd>span[data-f="free"] img{max-width:100%;height:auto}
+ .cvd>.cbox>.bx-bar{cursor:default;background:transparent!important}
+ .cvd>.cbox>.bx-bar .bx-grip,.cvd>.cbox>.bx-bar [data-b="del"],.cvd>.cbox>.bx-bar .bx-lk,.cvd>.cbox>.bx-rs,.pc-h{display:none!important}
+ .bx-bar .bx-i{width:24px;height:24px;font-size:12px;line-height:22px}
+}

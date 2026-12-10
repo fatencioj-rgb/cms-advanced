@@ -735,7 +735,8 @@ function cvPlace(sp){var d=document.getElementById('cvd');if(!d)return;
   if(sp.getAttribute('data-f')!=='free'){sp.style.left=sp.style.top='';return}
   var W=d.clientWidth,w=Math.min(sp.offsetWidth||+sp.getAttribute('data-w')||300,W),x=(+sp.getAttribute('data-x')||0)/100*W;
   sp.style.left=Math.max(0,Math.min(W-w,x))+'px';sp.style.top=(+sp.getAttribute('data-y')||0)+'px'}
-function cvFit(){var d=document.getElementById('cvd');if(!d)return;var mx=0,mw=0;
+function cvMob(){return !!(window.matchMedia&&matchMedia('(max-width:860px)').matches)}
+function cvFit(){var d=document.getElementById('cvd');if(!d)return;if(cvMob()){d.style.minHeight=d.style.minWidth='';return}var mx=0,mw=0;
   d.querySelectorAll(':scope>span[data-f="free"],:scope>.cbox').forEach(function(s){mx=Math.max(mx,s.offsetTop+s.offsetHeight);if(s.classList.contains('cbox'))mw=Math.max(mw,s.offsetLeft+s.offsetWidth)});d.style.minHeight=mx?(mx+60)+'px':'';d.style.minWidth=mw>d.parentNode.clientWidth-60?(mw+30)+'px':''}
 function cvMedia(sp){sp.setAttribute('contenteditable','false');
   sp.querySelectorAll('[data-ui]').forEach(function(x){x.remove()});
@@ -772,7 +773,7 @@ function cvMediaOp(m,op){var w=+m.getAttribute('data-w')||300,lk=m.getAttribute(
   else if(op==='move')return;
   else if(op==='del'){if(!confirm('Remove this picture from your notes?'))return;m.remove();cvFit()}
   cvChanged()}
-function cvFreeStart(m,e){var d=document.getElementById('cvd'),dr=d.getBoundingClientRect(),rc=m.getBoundingClientRect(),ox=e.clientX-rc.left,oy=e.clientY-rc.top,moved=false;
+function cvFreeStart(m,e){if(cvMob())return;var d=document.getElementById('cvd'),dr=d.getBoundingClientRect(),rc=m.getBoundingClientRect(),ox=e.clientX-rc.left,oy=e.clientY-rc.top,moved=false;
   var mv=function(ev){if(!moved&&Math.abs(ev.clientX-e.clientX)+Math.abs(ev.clientY-e.clientY)<6)return;
     if(!moved){moved=true;m.classList.add('dragging');if(m.getAttribute('data-f')!=='free'){var par=m.parentNode;m.setAttribute('data-f','free');d.appendChild(m);if(par&&par!==d&&par.tagName==='P'&&!par.textContent.trim()&&!par.querySelector('span.cimg,span.cmap'))par.innerHTML='<br>'}}
     dr=d.getBoundingClientRect();var W=d.clientWidth,x=Math.max(0,Math.min(W-m.offsetWidth,ev.clientX-dr.left-ox)),y=Math.max(0,ev.clientY-dr.top-oy);
@@ -813,7 +814,7 @@ function cvBox(b){b.querySelectorAll(':scope>[data-ui]').forEach(function(x){x.r
 function cvBoxOp(b,op){if(op==='info'){b.classList.toggle('srcon');cvBox(b);return}
   if(op==='lock'){if(b.getAttribute('data-lock')==='1')b.removeAttribute('data-lock');else b.setAttribute('data-lock','1');cvBox(b);cvChanged()}
   else if(op==='del'){if(confirm('Delete this box and everything in it?')){b.remove();cvFit();cvChanged()}}}
-function cvBoxDrag(b,e,resize){if(b.getAttribute('data-lock')==='1')return;e.preventDefault();var sx=e.clientX,sy=e.clientY,l0=+b.getAttribute('data-l')||0,t0=+b.getAttribute('data-t')||0,w0=b.offsetWidth,moved=false;b.classList.add('bx-on');
+function cvBoxDrag(b,e,resize){if(cvMob())return;if(b.getAttribute('data-lock')==='1')return;e.preventDefault();var sx=e.clientX,sy=e.clientY,l0=+b.getAttribute('data-l')||0,t0=+b.getAttribute('data-t')||0,w0=b.offsetWidth,moved=false;b.classList.add('bx-on');
   var mv=function(ev){var dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<3)return;moved=true;
     if(resize){var w=Math.max(160,Math.round(w0+dx));b.setAttribute('data-w',w);b.style.width=w+'px'}
     else{var l=Math.max(0,Math.round(l0+dx)),tp=Math.max(0,Math.round(t0+dy));b.setAttribute('data-l',l);b.setAttribute('data-t',tp);b.style.left=l+'px';b.style.top=tp+'px'}cvFit()};
@@ -891,12 +892,13 @@ function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','a
   var t=topicById(id); if(!t){location.hash='#/';return}
   renderNav(t.group,t.id);S.last={id:id,bi:0};save();
   var items=syItems(t);
-  var h='<div class="cvwrap'+(S.syHide?' syhid':'')+'" id="cvwrap">'+cvToolbar()+'<div class="cvlay">'+syHTML(t,items)+
-    '<section class="cv"><div class="cv-top"><h1 class="cv-h">'+esc(t.name)+'</h1><p class="cv-st" id="cvSt"></p></div>'+
+  var h='<div class="cvwrap'+(S.syHide||cvMob()?' syhid':'')+'" id="cvwrap">'+cvToolbar()+'<div class="cvlay">'+syHTML(t,items)+
+    '<section class="cv"><div class="cv-top"><h1 class="cv-h">'+esc(t.name)+'</h1><p class="cv-st" id="cvSt"></p><button type="button" class="cv-tools" id="cvTools" aria-expanded="false">Edit tools</button></div>'+
     (HUB_ON?'<div class="kpb"><b>Key points to remember</b><div id="kpEd" class="kp-ed" contenteditable="true" spellcheck="true" data-ph="One or two lines: what you must never forget about '+esc(t.name)+'"></div></div>'+
     '<div class="hub" id="hub"></div>':'')+
     '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section>'+(HUB_ON?'<aside class="wai" id="wai"></aside>':'')+'</div></div>';
   app.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById('cvTools').onclick=function(){var w=document.getElementById('cvwrap'),on=w.classList.toggle('tbon');this.setAttribute('aria-expanded',on?'true':'false');this.textContent=on?'Hide tools':'Edit tools'};
   CV={id:id,t:t,items:items,dirty:false,timer:null,r:null,cyc:{},link:null};
   var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvHandle(d);cvStatus();kpBind(id);CV.hubSig='';hubRender();
   pullNotes().then(function(){if(!CV||CV.id!==id||CV.dirty||document.activeElement===d)return;var cur=cvSerialize(d),rem=cvClean(S.n[cvKey(id)]||'');if(rem!==cur){cvLoad(d)}cvStatus();if(GH)pushNotes()});
