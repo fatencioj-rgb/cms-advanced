@@ -2,5 +2,5 @@
  "bordeaux:canvas": "<div><span><br></span></div>",
  "austria:hub": "{\"img\":\"images/uploads/austria/mxgdrgshsn0.jpg\",\"priv\":0,\"pins\":{\"smxgdswwf\":{\"x\":51.4,\"y\":57.2}}}",
  "spain:canvas": "<div class=\"cbox\" data-l=\"171\" data-t=\"350\" data-w=\"320\"><h3><br></h3></div>",
- "austria:canvas": "<p><br></p><p><br></p><span class=\"cimg\" data-f=\"free\" data-w=\"300\" data-x=\"0\" data-y=\"11\" data-z=\"1.25\" data-px=\"0\" data-py=\"0\"><img data-src=\"images/uploads/austria/mxhiyumwzgv.jpg\"></span>"
+ "austria:canvas": "<p><br></p><p><br></p><span class=\"cimg\" data-f=\"free\" data-w=\"300\" data-x=\"0\" data-y=\"11\" data-z=\"1.25\" data-px=\"0.125\" data-py=\"0.125\"><img data-src=\"images/uploads/austria/mxhiyumwzgv.jpg\"></span>"
 }
