@@ -824,3 +824,10 @@ body.side #menuBtn{top:auto;right:auto;bottom:14px;left:200px}
 .pc-h:hover{background:#E9EEF1;color:#2F4858}
 .cvd>.cbox>.cnote{margin:4px 0;width:auto!important}
 .cvd>.cbox>.ctw,.cvd>.cbox>.ccols{margin:4px 0}
+
+/* use the full width beside the side menu (21 Nov) */
+body.side main,body.side main:has(.tlayout){max-width:none;margin:0;padding:14px 18px 60px}
+body.side .cvlay{gap:14px;margin-top:12px}
+body.side .cvlay:not(:has(.wai)){grid-template-columns:230px minmax(0,1fr)}
+body.side.sidehid main{padding-left:58px}
+@media (max-width:860px){body.side main{padding:10px 10px 50px}body.side .cvlay:not(:has(.wai)){grid-template-columns:minmax(0,1fr)}}
