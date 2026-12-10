@@ -520,6 +520,7 @@ function cvClean(html){
       else if(k==='data-z')ok=/^[1-8](\.\d+)?$/.test(v);
       else if(k==='data-px'||k==='data-py')ok=/^-?\d(\.\d+)?$/.test(v);
       else if(k==='data-lock')ok=v==='1';
+      else if(k==='data-l'||k==='data-t')ok=/^\d{1,5}$/.test(v);
       else if(k==='data-id')ok=/^s[\w]{3,14}$/.test(v);
       else if(k==='data-col')ok=/^\d$/.test(v);
       else if(k==='data-fold')ok=v==='1';
@@ -539,7 +540,7 @@ function cvLoad(d){var html=cvClean(S.n[cvKey(CV.id)]||'');d.innerHTML=html.trim
 function cvSerialize(d){var c=d.cloneNode(true);
   c.querySelectorAll('[data-ui]').forEach(function(x){x.remove()});
   c.querySelectorAll('[data-syl]').forEach(function(x){x.removeAttribute('data-syl')});
-  c.querySelectorAll('.open,.sel,.flash,.pinmode,.miss,.zoomed,.locked,.dragging,.linking').forEach(function(x){x.classList.remove('open','sel','flash','pinmode','miss','zoomed','locked','dragging','linking')});
+  c.querySelectorAll('.open,.sel,.flash,.pinmode,.miss,.zoomed,.locked,.dragging,.linking,.bx-on').forEach(function(x){x.classList.remove('open','sel','flash','pinmode','miss','zoomed','locked','dragging','linking','bx-on')});
   c.querySelectorAll('[contenteditable]').forEach(function(x){x.removeAttribute('contenteditable')});
   c.querySelectorAll('img').forEach(function(x){x.removeAttribute('src')});
   c.querySelectorAll('[style]').forEach(function(x){x.removeAttribute('style')});
@@ -547,6 +548,7 @@ function cvSerialize(d){var c=d.cloneNode(true);
 function cvDecorate(root){
   root.querySelectorAll('[data-sy],[data-syl]').forEach(function(p){var s=(p.getAttribute('data-sy')||'').split(',').filter(Boolean);if(s.length)p.setAttribute('data-syl',cvSyl(s));else p.removeAttribute('data-syl')});
   root.querySelectorAll('span.cimg,span.cmap').forEach(cvMedia);
+  root.querySelectorAll(':scope>.cbox').forEach(cvBox);
   root.querySelectorAll('.cnote').forEach(function(n){var w=+n.getAttribute('data-w');n.style.width=w?w+'px':'';if(!/\brem-[ygbr]\b/.test(n.className)){var o=n.classList.contains('trap')?'r':'y';n.className='cnote rem-'+o}if(!(n.firstElementChild&&n.firstElementChild.classList.contains('rem-t'))){var tt=document.createElement('div');tt.className='rem-t';tt.textContent='Title';n.insertBefore(tt,n.firstChild)}});
   root.querySelectorAll('a[href]').forEach(function(a){a.title='Ctrl+click to open'});
 }
@@ -562,9 +564,10 @@ function cvRange(){var d=document.getElementById('cvd'),s=window.getSelection();
 function cvTop(n){var d=document.getElementById('cvd');if(!d||!n)return null;while(n&&n.parentNode!==d)n=n.parentNode;return n&&n.parentNode===d?n:null}
 function cvCaretEnd(el){var r=document.createRange();r.selectNodeContents(el);r.collapse(false);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
 function cvInsertBlock(html){var d=document.getElementById('cvd'),r=cvRange(),tp=document.createElement('template');tp.innerHTML=html;var nodes=[].slice.call(tp.content.childNodes);
-  var top=r?cvTop(r.startContainer):d.lastElementChild;
-  if(top&&top.tagName==='P'&&!top.textContent.trim()&&!top.querySelector('span.cimg,span.cmap')){nodes.forEach(function(n){d.insertBefore(n,top)});top.remove()}
-  else if(top)nodes.slice().reverse().forEach(function(n){top.after(n)});else nodes.forEach(function(n){d.appendChild(n)});
+  var bxn=r&&(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentNode),box=bxn&&bxn.closest&&bxn.closest('#cvd>.cbox'),host=box||d;
+  var top=r?(function(n){n=n.nodeType===1?n:n.parentNode;while(n&&n.parentNode!==host)n=n.parentNode;return n&&n.parentNode===host&&!n.hasAttribute('data-ui')?n:null})(r.startContainer):d.lastElementChild;
+  if(top&&top.tagName==='P'&&!top.textContent.trim()&&!top.querySelector('span.cimg,span.cmap')){nodes.forEach(function(n){host.insertBefore(n,top)});top.remove()}
+  else if(top)nodes.slice().reverse().forEach(function(n){top.after(n)});else nodes.forEach(function(n){host.appendChild(n)});
   var last=nodes[nodes.length-1];if(!last.nextElementSibling){var p=document.createElement('p');p.innerHTML='<br>';last.after(p)}
   var focusEl=nodes[0].querySelector&&nodes[0].querySelector('h3,p,td,th,li')||nodes[0];d.focus();cvCaretEnd(focusEl);cvDecorate(d);cvChanged()}
 function cvWrap(grp,cls){var r=cvRange();if(!r||r.collapsed)return;
@@ -651,7 +654,8 @@ function cvBind(d){
       var rtt=n.closest('.rem-t');if(rtt){e.preventDefault();var nx=rtt.nextElementSibling;if(!nx){nx=document.createElement('p');nx.innerHTML='<br>';rtt.after(nx)}cvCaretEnd(nx);return}var p=n.closest('p,h3');var box=p&&p.parentNode&&p.parentNode.closest&&p.parentNode.closest('.cnote,.chide');
       if(p&&box&&p.parentNode===box&&!p.textContent.trim()&&p===box.lastElementChild&&box.children.length>1){e.preventDefault();var np=document.createElement('p');np.innerHTML='<br>';cvTop(box).after(np);p.remove();cvCaretEnd(np);cvChanged()}}
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&/^[biu]$/i.test(e.key)){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()]);cvChanged()}});
-  d.addEventListener('click',function(e){var shd=e.target.closest('#cvd>.subr>.subr-h');if(shd&&e.offsetX<36){var sb2=shd.parentNode;if(sb2.getAttribute('data-fold')==='1')sb2.removeAttribute('data-fold');else sb2.setAttribute('data-fold','1');cvChanged();return}
+  d.addEventListener('click',function(e){var bbt=e.target.closest('#cvd>.cbox>.bx-bar [data-b]');if(bbt){cvBoxOp(bbt.closest('.cbox'),bbt.dataset.b);return}
+    var shd=e.target.closest('#cvd>.subr>.subr-h');if(shd&&e.offsetX<36){var sb2=shd.parentNode;if(sb2.getAttribute('data-fold')==='1')sb2.removeAttribute('data-fold');else sb2.setAttribute('data-fold','1');cvChanged();return}
     var a=e.target.closest('a[href]');if(a&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(/^#\//.test(a.getAttribute('href')))location.hash=a.getAttribute('href');else window.open(a.href,'_blank','noopener');return}
     var li=e.target.closest('ul.cl>li');if(li&&e.offsetX<26){li.setAttribute('data-c',li.getAttribute('data-c')==='1'?'0':'1');cvChanged()}
     var hd=e.target.closest('.chide');if(hd&&!hd.classList.contains('open'))hd.classList.add('open');
@@ -676,6 +680,7 @@ function cvBind(d){
     else if(a==='img'||a==='map')cvPick(a);
     else if(a==='table')cvInsertBlock(cvTable());
     else if(a==='cols')cvInsertBlock('<div class="ccols"><div class="ccol"><h3>Title</h3><p>Write here.</p></div><div class="ccol"><h3>Title</h3><p>Write here.</p></div></div>');
+    else if(a==='box')cvBoxNew();
     else if(a==='rem'){cvInsertBlock('<div class="cnote rem-y" data-w="360"><div class="rem-t">Title</div><p><br></p></div>');var rt=cvRemBox();rt=rt&&rt.querySelector('.rem-t');if(rt){var rr=document.createRange();rr.selectNodeContents(rt);var ss=getSelection();ss.removeAllRanges();ss.addRange(rr)}}
     else if(a==='remc'||a==='remn'||a==='remw'||a==='remf')cvRemOp(a,v);
     else if(a==='hide')cvInsertBlock('<div class="chide open"><p>Write the answer here. It stays blurred until you click it.</p></div>');
@@ -729,8 +734,8 @@ function cvPlace(sp){var d=document.getElementById('cvd');if(!d)return;
   if(sp.getAttribute('data-f')!=='free'){sp.style.left=sp.style.top='';return}
   var W=d.clientWidth,w=Math.min(sp.offsetWidth||+sp.getAttribute('data-w')||300,W),x=(+sp.getAttribute('data-x')||0)/100*W;
   sp.style.left=Math.max(0,Math.min(W-w,x))+'px';sp.style.top=(+sp.getAttribute('data-y')||0)+'px'}
-function cvFit(){var d=document.getElementById('cvd');if(!d)return;var mx=0;
-  d.querySelectorAll(':scope>span[data-f="free"]').forEach(function(s){mx=Math.max(mx,s.offsetTop+s.offsetHeight)});d.style.minHeight=mx?(mx+60)+'px':''}
+function cvFit(){var d=document.getElementById('cvd');if(!d)return;var mx=0,mw=0;
+  d.querySelectorAll(':scope>span[data-f="free"],:scope>.cbox').forEach(function(s){mx=Math.max(mx,s.offsetTop+s.offsetHeight);if(s.classList.contains('cbox'))mw=Math.max(mw,s.offsetLeft+s.offsetWidth)});d.style.minHeight=mx?(mx+60)+'px':'';d.style.minWidth=mw>d.parentNode.clientWidth-60?(mw+30)+'px':''}
 function cvMedia(sp){sp.setAttribute('contenteditable','false');
   sp.querySelectorAll('[data-ui]').forEach(function(x){x.remove()});
   var w=+sp.getAttribute('data-w')||(sp.classList.contains('cmap')?520:300);sp.style.width=w+'px';
@@ -773,7 +778,28 @@ function cvFreeStart(m,e){var d=document.getElementById('cvd'),dr=d.getBoundingC
     m.setAttribute('data-x',Math.round(x/W*1000)/10);m.setAttribute('data-y',Math.round(y));cvPlace(m);cvFit()};
   var up=function(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);m.classList.remove('dragging');if(moved)cvChanged();else m.classList.add('sel')};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}
+/* ---- text boxes that move freely (OneNote style) ---- */
+function cvBox(b){b.querySelectorAll(':scope>[data-ui]').forEach(function(x){x.remove()});
+  var lk=b.getAttribute('data-lock')==='1';b.classList.toggle('locked',lk);
+  b.style.left=(+b.getAttribute('data-l')||0)+'px';b.style.top=(+b.getAttribute('data-t')||0)+'px';b.style.width=(+b.getAttribute('data-w')||320)+'px';
+  var bar=document.createElement('div');bar.setAttribute('data-ui','1');bar.setAttribute('contenteditable','false');bar.className='bx-bar';bar.title=lk?'Locked':'Drag to move';
+  bar.innerHTML='<span class="bx-grip">'+(lk?'':'⠿')+'</span><button type="button" data-b="lock" class="bx-lk" title="'+(lk?'Unlock':'Lock it here')+'" aria-label="'+(lk?'Unlock':'Lock it here')+'">'+(lk?LOCK_SVG:UNLOCK_SVG)+'</button>'+(lk?'':'<button type="button" data-b="del" title="Delete this box" aria-label="Delete this box">✕</button>');
+  b.insertBefore(bar,b.firstChild);
+  if(!lk){var rs=document.createElement('div');rs.setAttribute('data-ui','1');rs.setAttribute('contenteditable','false');rs.className='bx-rs';rs.title='Drag to change the width';b.appendChild(rs)}}
+function cvBoxOp(b,op){if(op==='lock'){if(b.getAttribute('data-lock')==='1')b.removeAttribute('data-lock');else b.setAttribute('data-lock','1');cvBox(b);cvChanged()}
+  else if(op==='del'){if(confirm('Delete this box and everything in it?')){b.remove();cvFit();cvChanged()}}}
+function cvBoxDrag(b,e,resize){if(b.getAttribute('data-lock')==='1')return;e.preventDefault();var sx=e.clientX,sy=e.clientY,l0=+b.getAttribute('data-l')||0,t0=+b.getAttribute('data-t')||0,w0=b.offsetWidth,moved=false;b.classList.add('bx-on');
+  var mv=function(ev){var dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<3)return;moved=true;
+    if(resize){var w=Math.max(160,Math.round(w0+dx));b.setAttribute('data-w',w);b.style.width=w+'px'}
+    else{var l=Math.max(0,Math.round(l0+dx)),tp=Math.max(0,Math.round(t0+dy));b.setAttribute('data-l',l);b.setAttribute('data-t',tp);b.style.left=l+'px';b.style.top=tp+'px'}cvFit()};
+  var up=function(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);b.classList.remove('bx-on');if(moved)cvChanged()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}
+function cvBoxNew(){var d=document.getElementById('cvd'),n=d.querySelectorAll(':scope>.cbox').length,dr=d.getBoundingClientRect();
+  var top=Math.max(0,Math.round(150-dr.top))+((n%4)*24),left=(n%4)*24+Math.min(n,3)*0;
+  var b=document.createElement('div');b.className='cbox';b.setAttribute('data-l',left);b.setAttribute('data-t',top);b.setAttribute('data-w','320');b.innerHTML='<h3>Title</h3><p><br></p>';
+  d.appendChild(b);cvBox(b);cvFit();var h=b.querySelector('h3'),r=document.createRange();r.selectNodeContents(h);var s=getSelection();s.removeAllRanges();s.addRange(r);d.focus();CV.r=r;cvChanged()}
 function cvPointerDown(e){var d=document.getElementById('cvd');
+  var bxh=e.target.closest('#cvd>.cbox>.bx-bar,#cvd>.cbox>.bx-rs');if(bxh){if(e.target.closest('[data-b]'))return;cvBoxDrag(bxh.parentNode,e,bxh.classList.contains('bx-rs'));return}
   var m0=e.target.closest('span.cimg,span.cmap');if(!m0||e.button>0)return;
   var lk=m0.getAttribute('data-lock')==='1';
   if(e.target.closest('.m-lock'))return;
@@ -806,7 +832,7 @@ function syItems(t){var s=(window.CMS_SYL||{})[t.id]||{},o=[];
 function cvSyl(ids){var m={};CV.items.forEach(function(x){m[x.id]=x});
   return ids.map(function(k){return m[k]}).filter(Boolean).sort(function(p,q){return LV_ORD[p.lv]-LV_ORD[q.lv]||(+p.n.replace(/\D/g,''))-(+q.n.replace(/\D/g,''))}).map(function(x){return x.n}).join(' · ')}
 function cvToolbar(){
-  var ins=[['img','Image','JPG, PNG or PDF. Pins, zoom and lock'],['table','Table','Rows and columns'],['cols','Columns','Side by side, like OneNote'],['rem','Reminder','Small coloured box with your title'],['hide','Hide to test','Blurred until you click it'],['check','Checklist','Tick boxes'],['link','Link','Turn the selected words into a link']];
+  var ins=[['box','Text box','Moves freely like in OneNote, with a lock'],['img','Image','JPG, PNG or PDF. Pins, zoom and lock'],['table','Table','Rows and columns'],['cols','Columns','Side by side, like OneNote'],['rem','Reminder','Small coloured box with your title'],['hide','Hide to test','Blurred until you click it'],['check','Checklist','Tick boxes'],['link','Link','Turn the selected words into a link']];
   return '<div class="cvtb" id="cvtb" role="toolbar" aria-label="Write and insert">'+
    '<div class="tg"><select class="tb-s" data-cv="block" aria-label="Paragraph style"><option value="">Style</option><option value="p">Text</option><option value="h2">Heading</option><option value="h3">Subheading</option></select>'+
    '<select class="tb-s" data-cv="font" aria-label="Font">'+CV_FONTS.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>'}).join('')+'</select>'+

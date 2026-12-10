@@ -801,3 +801,20 @@ body.side #menuBtn{top:auto;right:auto;bottom:14px;left:200px}
 .sd-tg{flex:none;width:28px;height:28px;border:0;background:none;border-radius:7px;cursor:pointer;color:#8A949D}
 .sd-tg:hover{background:#F1F4F6}.sd-tg:focus-visible{outline:2px solid #2F4858}
 .sd-tg em{font-style:normal;font-size:10px}
+
+/* ===== free text boxes (OneNote style) ===== */
+.cv{overflow-x:auto}
+.cvd>.cbox{position:absolute;z-index:2;background:#fff;border:1px solid transparent;border-radius:8px;padding:0 10px 8px;min-width:160px;box-sizing:border-box}
+.cvd>.cbox:hover,.cvd>.cbox:focus-within,.cvd>.cbox.bx-on{border-color:#C9D6DD;box-shadow:0 4px 16px rgba(27,31,36,.08)}
+.cvd>.cbox.locked:hover{border-color:#E8ECEF;box-shadow:none}
+.cvd>.cbox>h3:nth-child(2){margin-top:4px;text-align:center;font:600 15px Consolas,'Courier New',monospace;color:#1B1F24;padding:4px 6px;background:#F4F7F9;border-bottom:1.5px solid #B9C6CE}
+.bx-bar{display:flex;align-items:center;gap:4px;height:18px;margin:0 -10px 2px;padding:0 4px;border-radius:8px 8px 0 0;background:transparent;cursor:move;user-select:none}
+.cvd>.cbox:hover>.bx-bar,.cvd>.cbox:focus-within>.bx-bar,.cvd>.cbox.bx-on>.bx-bar{background:#E9EEF1}
+.locked>.bx-bar{cursor:default}
+.bx-grip{flex:1;text-align:center;font-size:11px;color:#8A949D;letter-spacing:2px}
+.bx-bar button{opacity:0;border:0;background:none;width:18px;height:16px;padding:0;color:#55606B;cursor:pointer;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.cvd>.cbox:hover>.bx-bar button,.cvd>.cbox:focus-within>.bx-bar button{opacity:1}
+.locked>.bx-bar .bx-lk{opacity:.7}
+.bx-bar button:focus-visible{opacity:1;outline:2px solid #2F4858}
+.bx-rs{position:absolute;right:-4px;top:18px;bottom:6px;width:8px;cursor:ew-resize;touch-action:none}
+.cvd>.cbox:hover>.bx-rs::after{content:'';position:absolute;right:3px;top:50%;width:2px;height:24px;margin-top:-12px;border-radius:2px;background:#B9C6CE}
