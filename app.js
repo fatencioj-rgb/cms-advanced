@@ -563,7 +563,7 @@ function cvRange(){var d=document.getElementById('cvd'),s=window.getSelection();
   if(CV&&CV.r&&d&&d.contains(CV.r.commonAncestorContainer)){s.removeAllRanges();s.addRange(CV.r);return CV.r}return null}
 function cvTop(n){var d=document.getElementById('cvd');if(!d||!n)return null;while(n&&n.parentNode!==d)n=n.parentNode;return n&&n.parentNode===d?n:null}
 function cvCaretEnd(el){var r=document.createRange();r.selectNodeContents(el);r.collapse(false);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
-function cvInsertBlock(html){var d=document.getElementById('cvd'),r=cvRange(),tp=document.createElement('template');tp.innerHTML=html;var nodes=[].slice.call(tp.content.childNodes);
+function cvInsertBlock(html,inflow){if(!inflow&&cvFreeInsert(html))return;var d=document.getElementById('cvd'),r=cvRange(),tp=document.createElement('template');tp.innerHTML=html;var nodes=[].slice.call(tp.content.childNodes);
   var bxn=r&&(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentNode),box=bxn&&bxn.closest&&bxn.closest('#cvd>.cbox'),host=box||d;
   var top=r?(function(n){n=n.nodeType===1?n:n.parentNode;while(n&&n.parentNode!==host)n=n.parentNode;return n&&n.parentNode===host&&!n.hasAttribute('data-ui')?n:null})(r.startContainer):d.lastElementChild;
   if(top&&top.tagName==='P'&&!top.textContent.trim()&&!top.querySelector('span.cimg,span.cmap')){nodes.forEach(function(n){host.insertBefore(n,top)});top.remove()}
@@ -778,6 +778,28 @@ function cvFreeStart(m,e){var d=document.getElementById('cvd'),dr=d.getBoundingC
     m.setAttribute('data-x',Math.round(x/W*1000)/10);m.setAttribute('data-y',Math.round(y));cvPlace(m);cvFit()};
   var up=function(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);m.classList.remove('dragging');if(moved)cvChanged();else m.classList.add('sel')};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}
+/* every insert becomes a free box you can move and lock; inside an existing box it stays in that box */
+function cvFreeInsert(html){var d=document.getElementById('cvd'),r=cvRange();if(!d)return false;
+  var n=r&&(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentNode);if(n&&n.closest&&n.closest('#cvd>.cbox'))return false;
+  var dr=d.getBoundingClientRect(),y=0;if(r){var rc=r.getBoundingClientRect();if(!rc||(!rc.top&&!rc.bottom)){var tp=n&&cvTop(n);rc=tp?tp.getBoundingClientRect():null}if(rc)y=rc.bottom-dr.top+12}
+  if(!y)y=Math.max(0,150-dr.top);
+  var fb=0;[].forEach.call(d.children,function(c){if(c.classList.contains('cbox')||c.getAttribute('data-f')==='free')return;fb=Math.max(fb,c.offsetTop+c.offsetHeight)});y=Math.max(y,fb+16);
+  var bxs=[].slice.call(d.querySelectorAll(':scope>.cbox')),moved=true,guard=0;while(moved&&guard++<50){moved=false;bxs.forEach(function(o){var ot=o.offsetTop,ob=ot+o.offsetHeight,ol=o.offsetLeft;if(ol<640&&ob>y-4&&ot<y+70){y=ob+12;moved=true}})}
+  var w=/class="(ctw|ccols)"/.test(html)?Math.min(640,d.clientWidth):/class="cnote/.test(html)?380:320;
+  var b=document.createElement('div');b.className='cbox';b.setAttribute('data-l','0');b.setAttribute('data-t',Math.round(Math.max(0,y)));b.setAttribute('data-w',w);b.innerHTML=html;
+  d.appendChild(b);cvBox(b);cvDecorate(d);cvFit();
+  var f=b.querySelector('.rem-t,h3,td,th,li,p')||b;d.focus();var rr=document.createRange();rr.selectNodeContents(f);if(!f.classList||!f.classList.contains('rem-t'))rr.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(rr);CV.r=rr;
+  b.scrollIntoView({block:'nearest'});cvChanged();return true}
+/* a small handle appears beside any piece of written text: drag it to turn the piece into a free box */
+function cvHandle(d){var cv=d.closest('.cv');if(!cv||cv.querySelector('.pc-h'))return;var h=document.createElement('div');h.className='pc-h';h.title='Drag to move this freely';h.setAttribute('aria-hidden','true');h.textContent='⠿';cv.appendChild(h);var cur=null;
+  d.addEventListener('mousemove',function(e){var tg=e.target.closest&&e.target.closest('#cvd>*');
+    if(!tg||tg.classList.contains('cbox')||tg.tagName==='SPAN'||(!tg.textContent.trim()&&!tg.querySelector('img,table'))){h.style.display='none';cur=null;return}
+    cur=tg;var cr=cv.getBoundingClientRect(),r=tg.getBoundingClientRect();h.style.display='block';h.style.top=(r.top-cr.top+cv.scrollTop+2)+'px';h.style.left=(r.left-cr.left+cv.scrollLeft-22)+'px'});
+  cv.addEventListener('mouseleave',function(){h.style.display='none'});
+  h.addEventListener('pointerdown',function(e){if(!cur)return;e.preventDefault();var p=cur,dr=d.getBoundingClientRect(),r=p.getBoundingClientRect();
+    var b=document.createElement('div');b.className='cbox';b.setAttribute('data-l',Math.max(0,Math.round(r.left-dr.left)));b.setAttribute('data-t',Math.max(0,Math.round(r.top-dr.top)));b.setAttribute('data-w',Math.max(160,Math.round(r.width)));
+    p.before(b);b.appendChild(p);d.appendChild(b);cvBox(b);h.style.display='none';cur=null;cvFit();cvBoxDrag(b,e,false)})}
+
 /* ---- text boxes that move freely (OneNote style) ---- */
 function cvBox(b){b.querySelectorAll(':scope>[data-ui]').forEach(function(x){x.remove()});
   var lk=b.getAttribute('data-lock')==='1';b.classList.toggle('locked',lk);
@@ -873,7 +895,7 @@ function topic(id){E=null;HLCTX=null;document.body.classList.remove('editing','a
     '<div class="cvd" id="cvd" contenteditable="true" spellcheck="true" aria-label="My notes for '+esc(t.name)+'"></div></section>'+(HUB_ON?'<aside class="wai" id="wai"></aside>':'')+'</div></div>';
   app.innerHTML=h;window.scrollTo(0,0);
   CV={id:id,t:t,items:items,dirty:false,timer:null,r:null,cyc:{},link:null};
-  var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvStatus();kpBind(id);CV.hubSig='';hubRender();
+  var d=document.getElementById('cvd');cvLoad(d);cvBind(d);cvHandle(d);cvStatus();kpBind(id);CV.hubSig='';hubRender();
   pullNotes().then(function(){if(!CV||CV.id!==id||CV.dirty||document.activeElement===d)return;var cur=cvSerialize(d),rem=cvClean(S.n[cvKey(id)]||'');if(rem!==cur){cvLoad(d)}cvStatus();if(GH)pushNotes()});
 }
 function cvCount(){if(!CV)return;var d=document.getElementById('cvd');if(!d)return;var c={};
